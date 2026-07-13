@@ -1,0 +1,19 @@
+# Build context is the REPO ROOT (the license server needs the reola-support
+# source tree to build install packages). Keep local state, secrets, caches
+# and history out of the image.
+.git
+.gitignore
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+.venv/
+venv/
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+**/.env
+**/env
+**/data/*
+**/uploads/*
+**/*.log

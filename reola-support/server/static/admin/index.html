@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Reola Support</title>
+<link rel="stylesheet" href="/admin/admin.css">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/icon-192.png">
+<meta name="theme-color" content="#1e293b">
+<style id="st-template-admin-css"></style>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/" }).catch(function () {});
+  });
+}
+</script>
+</head>
+<body>
+
+<div id="topbar">
+  <button id="nav-toggle" onclick="toggleNav()" title="Menu">☰</button>
+  <div class="logo" id="topbar-logo">💬 Reola Support</div>
+  <div class="spacer"></div>
+  <div class="agent-name" id="agent-name-display">Loading...</div>
+  <div id="topbar-avatar" onclick="showPage('profile')" title="My Profile">A</div>
+  <button class="logout-btn" onclick="logout()">Sign Out</button>
+</div>
+
+<div id="statsbar">
+  <div class="stat-item"><div class="stat-dot" style="background:#f59e0b"></div><span id="stat-open">0 open</span></div>
+  <div class="stat-item"><div class="stat-dot" style="background:#3b82f6"></div><span id="stat-assigned">0 assigned</span></div>
+  <div class="stat-item"><div class="stat-dot" style="background:#22c55e"></div><span id="stat-agents">0 agent(s)</span></div>
+  <div class="stat-item"><div class="stat-dot" style="background:#8b5cf6"></div><span id="stat-visitors">0 visitor(s)</span></div>
+  <div class="stat-item"><div class="stat-dot" style="background:#94a3b8"></div><span id="sc-closed">0 closed today</span></div>
+  <div style="margin-left:auto;display:flex;gap:8px">
+    <button class="ch-btn" onclick="openCannedModal()">Canned Replies</button>
+    <button class="ch-btn" id="agents-btn" style="display:none" onclick="openAgentsModal()">Agents</button>
+  </div>
+</div>
+
+<div id="main">
+  <div id="nav-backdrop" onclick="toggleNav()"></div>
+  <!-- Left nav -->
+  <div id="left-nav">
+    <!-- Daily operations -->
+    <div class="nav-item active" data-page="convs" onclick="showPage('convs')">
+      <span class="nav-icon">💬</span> Conversations
+    </div>
+    <div class="nav-item" data-page="visitors" onclick="showPage('visitors')">
+      <span class="nav-icon">👥</span> Live Visitors
+    </div>
+    <div class="nav-item" data-page="offline-msgs" onclick="showPage('offline-msgs')">
+      <span class="nav-icon">📬</span> Offline Messages
+    </div>
+    <div class="nav-item" data-page="stats" onclick="showPage('stats')">
+      <span class="nav-icon">📊</span> Statistics
+    </div>
+    <div class="nav-item" data-page="docs" onclick="showPage('docs')">
+      <span class="nav-icon">📚</span> Docs
+    </div>
+
+    <!-- Management group -->
+    <div class="nav-group" id="nav-group-mgmt">Management</div>
+    <div class="nav-item" data-page="departments" id="nav-departments" style="display:none" onclick="showPage('departments')">
+      <span class="nav-icon">🏢</span> Departments    </div>
+    <div class="nav-item" data-page="teams" id="nav-teams" style="display:none" onclick="showPage('teams')">
+      <span class="nav-icon">🧑‍🤝‍🧑</span> Teams    </div>
+    <div class="nav-item" data-page="contacts" id="nav-contacts" style="display:none" onclick="showPage('contacts')">
+      <span class="nav-icon">👤</span> Contacts    </div>
+    <div class="nav-item" data-page="automation" id="nav-automation" style="display:none" onclick="showPage('automation')">
+      <span class="nav-icon">⚡</span> Automation    </div>
+    <div class="nav-item" data-page="proactive" id="nav-proactive" style="display:none" onclick="showPage('proactive')">
+      <span class="nav-icon">💬</span> Proactive Triggers    </div>
+    <div class="nav-item" data-page="announcements" id="nav-announcements" style="display:none" onclick="showPage('announcements')">
+      <span class="nav-icon">📣</span> News & Notifications    </div>
+    <div class="nav-item" data-page="status-page" id="nav-status-page" style="display:none" onclick="showPage('status-page')">
+      <span class="nav-icon">🚦</span> Status Page    </div>
+    <div class="nav-item" data-page="botflow" id="nav-botflow" style="display:none" onclick="showPage('botflow')">
+      <span class="nav-icon">🤖</span> Bots    </div>
+    <div class="nav-item" data-page="legal-consents" id="nav-legal-consents" style="display:none" onclick="showPage('legal-consents')">
+      <span class="nav-icon">📜</span> Legal Consents    </div>
+    <div class="nav-item" data-page="forms" id="nav-forms" style="display:none" onclick="showPage('forms')">
+      <span class="nav-icon">📋</span> Forms    </div>
+    <div class="nav-item" data-page="kb" id="nav-kb" style="display:none" onclick="showPage('kb')">
+      <span class="nav-icon">📚</span> Knowledge Base    </div>
+    <div class="nav-item" data-page="seo" id="nav-seo" style="display:none" onclick="showPage('seo')">
+      <span class="nav-icon">🔍</span> SEO    </div>
+    <div class="nav-item" data-page="static-pages" id="nav-static-pages" style="display:none" onclick="showPage('static-pages')">
+      <span class="nav-icon">📄</span> Pages    </div>
+    <div class="nav-item" data-page="seotools" id="nav-seotools" style="display:none" onclick="showPage('seotools')">
+      <span class="nav-icon">🧭</span> SEO Tools    </div>
+    <div class="nav-item" data-page="tags" id="nav-tags" style="display:none" onclick="showPage('tags')">
+      <span class="nav-icon">🏷️</span> Tags    </div>
+    <div class="nav-item" data-page="appeals" id="nav-appeals" style="display:none" onclick="showPage('appeals')">
+      <span class="nav-icon">⚖️</span> Ban Appeals <span id="appeals-badge" style="display:none;background:#ef4444;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px">0</span>
+    </div>
+    <div class="nav-item" data-page="blacklist" id="nav-blacklist" style="display:none" onclick="showPage('blacklist')">
+      <span class="nav-icon">🚫</span> Blocklist
+    </div>
+    <div class="nav-item" data-page="visitor-lookup" id="nav-visitor-lookup" style="display:none" onclick="showPage('visitor-lookup')">
+      <span class="nav-icon">🗄️</span> Data    </div>
+    <div class="nav-item" data-page="schedule" id="nav-schedule" style="display:none" onclick="showPage('schedule')">
+      <span class="nav-icon">🕐</span> Work Hours    </div>
+    <div class="nav-item" data-page="sla" id="nav-sla" style="display:none" onclick="showPage('sla')">
+      <span class="nav-icon">⏱️</span> SLA Policies    </div>
+    <div class="nav-item" data-page="api-keys" id="nav-api-keys" style="display:none" onclick="showPage('api-keys')">
+      <span class="nav-icon">🔑</span> API Keys    </div>
+    <div class="nav-item" data-page="webhooks" id="nav-webhooks" style="display:none" onclick="showPage('webhooks')">
+      <span class="nav-icon">🔗</span> Webhooks    </div>
+    <div class="nav-item" data-page="telegram" id="nav-telegram" style="display:none" onclick="showPage('telegram')">
+      <span class="nav-icon">✈️</span> Telegram
+    </div>
+    <div class="nav-item" data-page="whatsapp" id="nav-whatsapp" style="display:none" onclick="showPage('whatsapp')">
+      <span class="nav-icon">💬</span> WhatsApp
+    </div>
+    <div class="nav-item" data-page="messenger" id="nav-messenger" style="display:none" onclick="showPage('messenger')">
+      <span class="nav-icon">💌</span> Messenger
+    </div>
+    <div class="nav-item" data-page="instagram" id="nav-instagram" style="display:none" onclick="showPage('instagram')">
+      <span class="nav-icon">📸</span> Instagram
+    </div>
+    <div class="nav-item" data-page="line" id="nav-line" style="display:none" onclick="showPage('line')">
+      <span class="nav-icon">💚</span> LINE
+    </div>
+    <div class="nav-item" data-page="email-channel" id="nav-email-channel" style="display:none" onclick="showPage('email-channel')">
+      <span class="nav-icon">✉️</span> Email Channel (Live Chat)
+    </div>
+    <div class="nav-item" data-page="discord" id="nav-discord" style="display:none" onclick="showPage('discord')">
+      <span class="nav-icon">🎮</span> Discord
+    </div>
+    <div class="nav-item" data-page="email" id="nav-email" style="display:none" onclick="showPage('email')">
+      <span class="nav-icon">📧</span> E-mail Marketing (Newsletter)
+    </div>
+    <div class="nav-item" data-page="analytics" id="nav-analytics" style="display:none" onclick="showPage('analytics')">
+      <span class="nav-icon">📈</span> Analytics    </div>
+    <div class="nav-item" data-page="templates" id="nav-templates" style="display:none" onclick="showPage('templates')">
+      <span class="nav-icon">🎨</span> Templates    </div>
+    <div class="nav-item" data-page="languages" id="nav-languages" style="display:none" onclick="showPage('languages')">
+      <span class="nav-icon">🌐</span> Language Packs    </div>
+    <div class="nav-item" data-page="external-auth" id="nav-external-auth" style="display:none" onclick="showPage('external-auth')">
+      <span class="nav-icon">🔐</span> External Auth <span class="nav-beta">BETA</span>    </div>
+    <div class="nav-item" data-page="settings" id="nav-settings" style="display:none" onclick="showPage('settings')">
+      <span class="nav-icon">⚙️</span> Site Settings
+    </div>
+    <div class="nav-item" data-page="cookies" id="nav-cookies" style="display:none" onclick="showPage('cookies')">
+      <span class="nav-icon">🍪</span> Cookies
+    </div>
+    <div class="nav-item" data-page="audit" id="nav-audit" style="display:none" onclick="showPage('audit')">
+      <span class="nav-icon">📋</span> Audit Log    </div>
+    <div class="nav-item" data-page="compliance" id="nav-compliance" style="display:none" onclick="showPage('compliance')">
+      <span class="nav-icon">🛡️</span> Compliance    </div>
+    <div class="nav-item" data-page="backup" id="nav-backup" style="display:none" onclick="showPage('backup')">
+      <span class="nav-icon">💾</span> Backup
+    </div>
+    <div class="st-admin-credit">Powered by <a href="https://github.com/cruciblelab/Reola-Support" target="_blank" rel="noopener">Reola Support</a></div>
+  </div>
+
+  <!-- Content area -->
+  <div id="content">
+
+    <!-- Conversations page -->
+    <div class="page active" id="page-convs">
+      <div id="sidebar">
+        <div id="sidebar-tabs">
+          <div class="stab active" data-tab="open" onclick="switchTab('open')">Open</div>
+          <div class="stab" data-tab="mine" onclick="switchTab('mine')">Mine</div>
+          <div class="stab" data-tab="dept" onclick="switchTab('dept')" id="tab-dept" style="display:none">Department</div>
+          <div class="stab" data-tab="closed" onclick="switchTab('closed')">Closed</div>
+        </div>
+        <div id="search-box">
+          <input type="text" id="search-input" placeholder="Search conversations..." oninput="filterConvs()">
+        </div>
+        <div id="filter-bar" style="display:flex;align-items:center;gap:6px;padding:4px 10px 6px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#64748b;cursor:pointer">
+            <input type="checkbox" id="filter-unread" onchange="filterConvs()"> Unread
+          </label>
+          <select id="filter-priority" onchange="filterConvs()" style="font-size:11px;padding:2px 4px;border:1px solid #e2e8f0;border-radius:5px;color:#64748b;outline:none">
+            <option value="">All Priorities</option>
+            <option value="high">🔴 High</option>
+            <option value="normal">🟡 Normal</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <select id="filter-dept" onchange="filterConvs()" style="font-size:11px;padding:2px 4px;border:1px solid #e2e8f0;border-radius:5px;color:#64748b;outline:none;max-width:90px">
+            <option value="">All Depts.</option>
+          </select>
+        </div>
+        <div id="bulk-toolbar" style="display:none;padding:4px 10px;background:#eff6ff;border-bottom:1px solid #bfdbfe;align-items:center;gap:6px;flex-wrap:wrap">
+          <span id="bulk-count" style="font-size:11px;font-weight:600;color:#2563eb"></span>
+          <button class="btn-sm" onclick="bulkAction('close')">Close</button>
+          <button class="btn-sm primary" onclick="bulkAction('assign')">Assign to Me</button>
+          <button class="btn-sm" onclick="bulkAction('reopen')">Reopen</button>
+          <select id="bulk-tag-select" style="font-size:11px;padding:2px 4px;border:1px solid #bfdbfe;border-radius:5px;color:#1d4ed8;outline:none;max-width:110px">
+            <option value="">Tag…</option>
+          </select>
+          <button class="btn-sm" onclick="bulkTagAction()">Apply Tag</button>
+          <button class="btn-sm danger" onclick="clearBulk()">Cancel</button>
+        </div>
+        <div id="conv-list"></div>
+      </div>
+      <div id="chat-panel">
+        <div id="no-conv">
+          <div class="nc-header">
+            <div class="nc-icon">💬</div>
+            <div>Select a conversation to start</div>
+          </div>
+          <div id="no-conv-dash"></div>
+        </div>
+        <div id="active-chat" style="display:none;flex-direction:column;height:100%">
+          <div id="chat-header">
+            <button id="mobile-back" onclick="closeChatMobile()" title="Back">←</button>
+            <div style="flex:1;min-width:0">
+              <div class="ch-name" id="ch-name">-</div>
+              <div class="ch-meta" id="ch-meta">-</div>
+              <div id="ch-tags" style="margin-top:4px"></div>
+            </div>
+            <div class="ch-actions">
+              <button class="ch-btn" onclick="toggleVisitorInfo()" id="visitor-info-btn" title="Visitor Info">👤 Info</button>
+              <button class="ch-btn primary" id="assign-btn" onclick="assignConv()">Assign to Me</button>
+              <button class="ch-btn danger" id="close-btn" onclick="closeConv()">Close</button>
+              <button class="ch-btn" id="reopen-btn" onclick="reopenConv()" style="display:none">↺ Reopen</button>
+              <div class="ch-more-wrap">
+                <button class="ch-btn" id="ch-more-btn" onclick="toggleChMore(event)" title="More actions">⋯</button>
+                <div class="ch-more-menu" id="ch-more-menu">
+                  <button onclick="openTransferModal(); closeChMore()">↪ Transfer to agent</button>
+                  <button onclick="exportConv(); closeChMore()">⬇ Download CSV</button>
+                  <button id="ch-more-delete" class="danger" onclick="deleteVisitorData(); closeChMore()" style="display:none">🗑 Delete visitor data</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="chat-subbar">
+            <select id="tag-select" onchange="addTagToConv()">
+              <option value="">+ Tag</option>
+            </select>
+            <select id="priority-select" onchange="setPriority()" title="Priority">
+              <option value="low">🟢 Low</option>
+              <option value="normal" selected>🟡 Normal</option>
+              <option value="high">🔴 High</option>
+            </select>
+            <select id="dept-select" onchange="setConvDept()" title="Department">
+              <option value="">🏢 Department</option>
+            </select>
+            <select id="team-select" onchange="setConvTeam()" title="Team">
+              <option value="">🧑‍🤝‍🧑 Team</option>
+            </select>
+            <span id="ch-sla-badge" style="display:none"></span>
+          </div>
+          <div style="position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column">
+            <button id="scroll-to-bottom">↓ New message <span id="scroll-unread-badge">0</span></button>
+            <div id="messages"></div>
+          </div>
+          <div id="typing-indicator"></div>
+          <div id="notes-panel">
+            <div class="notes-header">
+              <span class="notes-title">📝 Internal Notes</span>
+              <button onclick="toggleNotes()" style="background:none;border:none;font-size:12px;color:#854d0e;cursor:pointer" id="notes-toggle">▾</button>
+            </div>
+            <div id="notes-list"></div>
+            <div id="notes-input-row" style="display:flex;gap:8px;margin-top:8px">
+              <input id="note-input" type="text" placeholder="Add internal note..." style="flex:1;padding:6px 10px;border:1px solid #fcd34d;border-radius:6px;font-size:12px;outline:none;background:#fff">
+              <button onclick="addNote()" style="padding:6px 12px;background:#d97706;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Add</button>
+            </div>
+          </div>
+          <div style="position:relative">
+            <div id="canned-dropdown"></div>
+          </div>
+          <div id="input-row">
+            <textarea id="msg-input" rows="1" placeholder="Type your message... (/ for canned replies)"></textarea>
+            <label class="input-btn file-btn" style="display:flex;align-items:center;cursor:pointer">📎<input type="file" id="file-input" style="display:none"></label>
+            <button class="input-btn" id="send-btn">Send</button>
+          </div>
+        </div>
+      </div>
+      <div id="visitor-info-panel">
+        <div class="vip-section">
+          <h4>Visitor</h4>
+          <div class="vip-field"><span class="vf-key">Name:</span><span id="vip-name">-</span></div>
+          <div class="vip-field"><span class="vf-key">Email:</span><span id="vip-email">-</span></div>
+          <div class="vip-field"><span class="vf-key">ID:</span><span id="vip-id" style="font-size:10px;word-break:break-all">-</span></div>
+        </div>
+        <div class="vip-section" id="vip-security-section">
+          <h4>🔐 Security Info</h4>
+          <div class="vip-field"><span class="vf-key">IP:</span><span id="vip-ip" style="font-family:monospace;font-size:11px">-</span></div>
+          <div class="vip-field"><span class="vf-key">Location:</span><span id="vip-location">-</span></div>
+          <div class="vip-field"><span class="vf-key">Language:</span><span id="vip-lang">-</span></div>
+          <div class="vip-field" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="vf-key">Browser:</span><span id="vip-ua" style="font-size:10px;color:#64748b;word-break:break-all">-</span></div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn-sm danger" onclick="banVisitorIp()">🚫 Block IP</button>
+            <button class="btn-sm danger" onclick="banVisitorId()">🚫 Block ID</button>
+          </div>
+        </div>
+        <div class="vip-section">
+          <h4>Custom Fields</h4>
+          <div id="vip-fields-list"></div>
+          <div class="custom-field-row">
+            <input id="vip-field-key" placeholder="Field name">
+            <input id="vip-field-val" placeholder="Value">
+            <button onclick="addVisitorField()" style="padding:4px 8px;background:#2563eb;color:#fff;border:none;border-radius:5px;font-size:11px;cursor:pointer">+</button>
+          </div>
+        </div>
+        <div class="vip-section">
+          <h4>Form Responses</h4>
+          <div id="vip-forms-list"></div>
+        </div>
+        <div class="vip-section">
+          <h4>Page History</h4>
+          <div id="vip-pages-list"></div>
+        </div>
+        <div class="vip-section">
+          <h4>Previous Conversations</h4>
+          <div id="vip-history-list"></div>
+        </div>
+        <div class="vip-section" id="vip-danger-section" style="display:none">
+          <h4>⚠️ Data</h4>
+          <div id="vip-compliance-actions" style="display:none;margin-bottom:8px">
+            <button class="btn-sm" style="width:100%;margin-bottom:6px" onclick="exportVisitorDataFromPanel()">📤 Export Data (DSAR)</button>
+            <button class="btn-sm" style="width:100%;margin-bottom:6px" onclick="placeLegalHoldFromPanel()">🔒 Place Legal Hold</button>
+          </div>
+          <button class="btn-sm danger" style="width:100%" onclick="deleteVisitorDataFromPanel()">🗑️ Delete all visitor data</button>
+          <p style="font-size:10px;color:#94a3b8;margin-top:6px">Archived for 14 days (recoverable), then permanently removed.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats page -->
+    <div class="page" id="page-stats">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <h2 style="font-size:18px;font-weight:700">📊 Reports &amp; Analytics</h2>
+        <div id="stats-range" style="display:flex;gap:4px;background:#f1f5f9;border-radius:9px;padding:3px">
+          <button class="range-btn active" data-days="7" onclick="setStatsRange(7)">7 Days</button>
+          <button class="range-btn" data-days="30" onclick="setStatsRange(30)">30 Days</button>
+          <button class="range-btn" data-days="90" onclick="setStatsRange(90)">90 Days</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="stats-cards">
+        <div class="stat-card"><div class="sc-label">Period Conversations</div><div class="sc-value" id="sc-period">-</div><div class="sc-sub" id="sc-total-sub">total: - <span id="sc-period-trend"></span></div></div>
+        <div class="stat-card"><div class="sc-label">Avg. Response Time</div><div class="sc-value" id="sc-resp">-</div><div class="sc-sub" id="sc-median-sub">median: - min <span id="sc-resp-trend"></span></div></div>
+        <div class="stat-card"><div class="sc-label">Resolution Rate</div><div class="sc-value" id="sc-resolution">-</div><div class="sc-sub">% closed <span id="sc-resolution-trend"></span></div></div>
+        <div class="stat-card"><div class="sc-label">Avg. Rating</div><div class="sc-value" id="sc-rating">-</div><div class="sc-sub" id="sc-rating-sub">/ 5 · - votes <span id="sc-rating-trend"></span></div></div>
+        <div class="stat-card"><div class="sc-label">Total Messages</div><div class="sc-value" id="sc-messages">-</div></div>
+        <div class="stat-card"><div class="sc-label">Busiest Day</div><div class="sc-value" id="sc-busiest" style="font-size:18px">-</div><div class="sc-sub" id="sc-busiest-sub"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-section">
+          <h3 id="daily-title">Daily Conversations</h3>
+          <div class="bar-chart" id="daily-chart"></div>
+        </div>
+        <div class="chart-section">
+          <h3>Hourly Distribution</h3>
+          <div class="hourly-chart" id="hourly-chart"></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-top:4px">
+            <span>00</span><span>06</span><span>12</span><span>18</span><span>23</span>
+          </div>
+        </div>
+        <div class="chart-section">
+          <h3>Rating Distribution</h3>
+          <div id="rating-dist-chart"></div>
+        </div>
+        <div class="chart-section">
+          <h3>Status Distribution</h3>
+          <div id="status-chart"></div>
+        </div>
+        <div class="chart-section">
+          <h3>Top Agents</h3>
+          <div class="top-agents-list" id="top-agents-list"></div>
+        </div>
+        <div class="chart-section">
+          <h3>Department Breakdown</h3>
+          <div class="top-agents-list" id="dept-breakdown-list"></div>
+        </div>
+        <div class="chart-section" id="stats-export-section" style="grid-column:1 / -1">
+          <h3>Export</h3>
+          <p style="font-size:13px;color:#64748b;margin-bottom:8px">CSV:</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn-sm primary" onclick="exportAllConvs(7)">7 Day CSV</button>
+            <button class="btn-sm primary" onclick="exportAllConvs(30)">30 Day CSV</button>
+            <button class="btn-sm primary" onclick="exportAllConvs(90)">90 Day CSV</button>
+          </div>
+          <p style="font-size:13px;color:#64748b;margin-bottom:8px">Excel (with IP, location, priority):</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-sm" style="background:#16a34a;color:#fff" onclick="exportAllXlsx(7)">7 Day Excel</button>
+            <button class="btn-sm" style="background:#16a34a;color:#fff" onclick="exportAllXlsx(30)">30 Day Excel</button>
+            <button class="btn-sm" style="background:#16a34a;color:#fff" onclick="exportAllXlsx(90)">90 Day Excel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-analytics">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <h2 style="font-size:18px;font-weight:700" id="an-title">📈 Analytics</h2>
+        <div id="analytics-range" style="display:flex;gap:4px;background:#f1f5f9;border-radius:9px;padding:3px">
+          <button class="range-btn" data-days="7" onclick="setAnalyticsRange(7)">7 Days</button>
+          <button class="range-btn active" data-days="30" onclick="setAnalyticsRange(30)">30 Days</button>
+          <button class="range-btn" data-days="90" onclick="setAnalyticsRange(90)">90 Days</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="sc-label">SLA Compliance</div><div class="sc-value" id="an-sla-rate">-</div><div class="sc-sub" id="an-sla-sub"></div></div>
+        <div class="stat-card"><div class="sc-label">SLA Breaches</div><div class="sc-value" id="an-sla-breach">-</div><div class="sc-sub" id="an-sla-breach-sub"></div></div>
+        <div class="stat-card"><div class="sc-label">Total Contacts</div><div class="sc-value" id="an-contacts">-</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-section">
+          <h3>Contact Growth</h3>
+          <div class="bar-chart" id="an-contact-growth-chart"></div>
+        </div>
+        <div class="chart-section">
+          <h3>Conversations per Team</h3>
+          <div class="top-agents-list" id="an-team-list"></div>
+        </div>
+        <div class="chart-section" style="grid-column:1 / -1">
+          <h3>Automation Rule Hit Counts</h3>
+          <div class="top-agents-list" id="an-rule-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Templates page -->
+    <div class="page" id="page-templates">
+      <div class="page-header">
+        <h2>🎨 Templates</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm" onclick="openDocEntry('templates')">📖 Docs</button>
+          <button class="btn-sm" onclick="loadTemplates()">↻ Refresh</button>
+          <button class="btn-sm primary" onclick="openImportModal()">+ Import 3rd-Party Template</button>
+        </div>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin-bottom:10px">Restyles both the chat widget and this entire admin panel — a template isn't limited to the widget or to a handful of accent colors.</p>
+      <p id="tmpl-catalog-error" style="font-size:12px;color:#dc2626;margin-bottom:10px;display:none"></p>
+      <div class="tmpl-grid" id="tmpl-grid"></div>
+    </div>
+
+    <!-- Language Packs page -->
+    <div class="page" id="page-languages">
+      <div class="page-header">
+        <h2>🌐 Language Packs</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm" onclick="openDocEntry('language_packs')">📖 Docs</button>
+          <button class="btn-sm primary" onclick="openLangImportModal()">+ Import 3rd-Party Language Pack</button>
+        </div>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin-bottom:10px">English, Turkish, and German ship as built-in languages — pick one from Settings. Use the import below only if you need a custom or additional translation pack.</p>
+      <div class="tmpl-grid" id="lang-grid"></div>
+    </div>
+
+    <!-- External Auth Bridge page (BETA) -->
+    <div class="page" id="page-external-auth">
+      <div class="page-header">
+        <h2>🔐 External Auth Bridge <span class="nav-beta" style="margin-left:8px;vertical-align:middle">BETA</span></h2>
+        <button class="btn-sm" onclick="openDocEntry('external_auth')">📖 Docs</button>
+      </div>
+      <div class="beta-banner">
+        <span>⚠️</span>
+        <div><strong>Beta feature.</strong> When disabled (default), visitor identity works exactly as before — name/email are self-reported from the chat widget. Only when you enable this below does your own auth system take over verifying who the visitor is.</div>
+      </div>
+
+      <div class="settings-section" style="max-width:760px;margin-bottom:16px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer">
+          <input type="checkbox" id="ea-enabled"> Enable External Auth Bridge
+        </label>
+
+        <label class="form-label">Verification mode</label>
+        <select class="form-input" id="ea-mode" onchange="eaModeChanged()">
+          <option value="">— Select a mode —</option>
+          <option value="hmac_secret">Shared Secret HMAC (JWT, HS256/384/512)</option>
+          <option value="public_key">Static Public Key (JWT, RS256/ES256)</option>
+          <option value="jwks_url">JWKS URL (auto key rotation — Auth0/Clerk/Okta/Firebase/Cognito/etc.)</option>
+          <option value="simple_hash">Simple HMAC User Hash (Intercom/Crisp-style, no JWT)</option>
+          <option value="webhook">Webhook / Token Introspection (server-to-server)</option>
+        </select>
+
+        <div id="ea-mode-hmac_secret" class="ea-mode-fields" style="display:none">
+          <label class="form-label">Algorithm</label>
+          <select class="form-input" id="ea-algorithm-hmac">
+            <option value="HS256">HS256</option>
+            <option value="HS384">HS384</option>
+            <option value="HS512">HS512</option>
+          </select>
+          <label class="form-label">Shared secret</label>
+          <input class="form-input" id="ea-hmac-secret" type="password" placeholder="Leave blank to keep current">
+          <p class="ea-hint">The same secret your backend uses to sign visitor JWTs with <code>jwt.encode(claims, secret, algorithm="HS256")</code>.</p>
+        </div>
+
+        <div id="ea-mode-public_key" class="ea-mode-fields" style="display:none">
+          <label class="form-label">Algorithm</label>
+          <select class="form-input" id="ea-algorithm-pubkey">
+            <option value="RS256">RS256</option>
+            <option value="ES256">ES256</option>
+          </select>
+          <label class="form-label">Public key (PEM)</label>
+          <textarea class="form-input" id="ea-public-key-pem" rows="6" style="resize:vertical;font:12px/1.4 monospace" placeholder="Leave blank to keep current&#10;-----BEGIN PUBLIC KEY-----..."></textarea>
+          <p class="ea-hint">Your backend signs with the matching private key; only the public key is ever stored here.</p>
+        </div>
+
+        <div id="ea-mode-jwks_url" class="ea-mode-fields" style="display:none">
+          <label class="form-label">JWKS URL</label>
+          <input class="form-input" id="ea-jwks-url" placeholder="https://your-auth-provider.com/.well-known/jwks.json">
+          <p class="ea-hint">Signing keys are fetched and cached live, so key rotation on your end needs no change here. Algorithm is auto-detected as RS256/ES256.</p>
+        </div>
+
+        <div id="ea-mode-simple_hash" class="ea-mode-fields" style="display:none">
+          <label class="form-label">Shared secret</label>
+          <input class="form-input" id="ea-simple-hash-secret" type="password" placeholder="Leave blank to keep current">
+          <p class="ea-hint">Visitors are identified by sending <code>hash = HMAC-SHA256(secret, user_id)</code> alongside their name/email — no JWT library needed on your side.</p>
+        </div>
+
+        <div id="ea-mode-webhook" class="ea-mode-fields" style="display:none">
+          <label class="form-label">Verification webhook URL</label>
+          <input class="form-input" id="ea-webhook-url" placeholder="https://your-backend.com/verify-session">
+          <label class="form-label">Extra headers (optional JSON object)</label>
+          <input class="form-input" id="ea-webhook-headers" placeholder='{"X-Api-Key": "..."}'>
+          <p class="ea-hint">We POST <code>{"token": "..."}</code> to this URL and expect back <code>{"valid": true, "sub"/"name"/"email": ...}</code>. Loopback/private/link-local addresses are blocked.</p>
+        </div>
+
+        <h3 style="margin-top:18px">Claim field mapping</h3>
+        <div class="form-row">
+          <input class="form-input" id="ea-field-user-id" placeholder="User ID field (default: sub)" style="margin-bottom:0">
+          <input class="form-input" id="ea-field-name" placeholder="Name field (default: name)" style="margin-bottom:0">
+          <input class="form-input" id="ea-field-email" placeholder="Email field (default: email)" style="margin-bottom:0">
+        </div>
+
+        <div style="margin-top:18px">
+          <button class="form-submit" onclick="saveExternalAuthConfig()">Save Configuration</button>
+          <span id="ea-secrets-status" style="margin-left:10px;font-size:12px;color:#94a3b8"></span>
+        </div>
+      </div>
+
+      <div class="settings-section" style="max-width:760px">
+        <h3>Test Token</h3>
+        <div class="beta-banner" style="margin-bottom:12px">
+          <span>ℹ️</span>
+          <div>This runs a sample token through your <strong>currently saved</strong> configuration. It's a static, one-shot check, not a live production guarantee — a real visitor session may still behave differently.</div>
+        </div>
+        <div id="ea-test-token-field">
+          <label class="form-label">Sample token</label>
+          <textarea class="form-input" id="ea-test-token" rows="3" style="resize:vertical;font:12px/1.4 monospace" placeholder="Paste a JWT, or for the webhook mode, an opaque session token"></textarea>
+        </div>
+        <div id="ea-test-hash-fields" style="display:none">
+          <div class="form-row">
+            <input class="form-input" id="ea-test-user-id" placeholder="user_id" style="margin-bottom:0">
+            <input class="form-input" id="ea-test-name" placeholder="name" style="margin-bottom:0">
+            <input class="form-input" id="ea-test-email" placeholder="email" style="margin-bottom:0">
+          </div>
+          <input class="form-input" id="ea-test-hash" placeholder="hash">
+        </div>
+        <button class="btn-sm primary" style="margin-top:10px" onclick="testExternalAuthToken()">Run Test</button>
+        <div id="ea-test-result" style="margin-top:12px;display:none"></div>
+      </div>
+    </div>
+
+    <!-- Tags page -->
+    <div class="page" id="page-tags">
+      <div class="page-header">
+        <h2>🏷️ Tags</h2>
+      </div>
+      <div class="add-tag-row">
+        <input id="new-tag-name" placeholder="Tag name" maxlength="64" style="width:180px">
+        <input id="new-tag-color" type="color" value="#6366f1" style="width:46px;height:38px;border:1px solid #e2e8f0;border-radius:8px;padding:2px;cursor:pointer">
+        <button class="form-submit" onclick="createTag()">Add</button>
+      </div>
+      <div class="tags-grid" id="tags-grid"></div>
+    </div>
+
+    <!-- SLA Policies page -->
+    <div class="page" id="page-sla">
+      <div class="page-header">
+        <h2>⏱️ SLA Policies</h2>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Add New Policy</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">The most specific matching policy wins (department + priority &gt; department &gt; priority &gt; a fully generic default). Leave department/priority unset for a catch-all.</p>
+        <div class="form-row">
+          <input id="sla-name" placeholder="Policy name" maxlength="128" style="flex:1">
+        </div>
+        <div class="form-row">
+          <select id="sla-dept" style="flex:1">
+            <option value="">Any department</option>
+          </select>
+          <select id="sla-priority" style="flex:1">
+            <option value="">Any priority</option>
+            <option value="low">🟢 Low</option>
+            <option value="normal">🟡 Normal</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <input id="sla-first-response" type="number" min="1" placeholder="First response target (minutes)" style="flex:1">
+          <input id="sla-resolution" type="number" min="1" placeholder="Resolution target (minutes)" style="flex:1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="sla-enabled" checked> Enabled</label>
+        <button class="form-submit" id="sla-submit-btn" onclick="createSlaPolicy()">Add</button>
+      </div>
+      <div id="sla-policies-list"></div>
+    </div>
+
+    <!-- API Keys page -->
+    <div class="page" id="page-api-keys">
+      <div class="page-header">
+        <h2>🔑 API Keys</h2>
+        <button class="btn-sm" onclick="openDocEntry('api_access')">📖 Docs</button>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Create New Key</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Issue a key for a third-party integration to call the public REST API (<code>/api/v1/*</code>). The full secret is shown once, right after creation — store it somewhere safe.</p>
+        <div class="form-row">
+          <input id="apikey-name" placeholder="Key name (e.g. Zendesk sync)" maxlength="128" style="flex:1">
+        </div>
+        <div style="display:flex;gap:16px;margin:6px 0 14px;font-size:13px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="apikey-scope-read" checked> Read</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="apikey-scope-write"> Write</label>
+        </div>
+        <button class="form-submit" onclick="createApiKey()">Create Key</button>
+        <div id="apikey-secret-block" style="display:none;margin-top:16px">
+          <p style="font-size:13px;color:#dc2626;font-weight:600;margin:0 0 10px">Copy this key now — it will not be shown again.</p>
+          <pre id="apikey-secret-text" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:13px;line-height:1.6;word-break:break-all;white-space:pre-wrap"></pre>
+          <button class="btn-sm" onclick="copyApiKeySecret()">Copy</button>
+          <button class="form-submit" style="margin-left:8px" onclick="dismissApiKeySecret()">Done</button>
+        </div>
+      </div>
+      <div id="api-keys-list"></div>
+    </div>
+
+    <!-- E-mail Marketing page -->
+    <div class="page" id="page-email" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>📧 E-mail Marketing (Newsletter)</h2>
+      </div>
+
+      <div class="settings-section" style="max-width:680px">
+        <h3>SMTP &amp; Sign-up Page</h3>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer">
+          <input type="checkbox" id="email-enabled"> Enable the public sign-up page and outbound e-mail
+        </label>
+
+        <div class="form-row">
+          <input class="form-input" id="email-smtp-host" placeholder="SMTP host (e.g. smtp.mailgun.org)" style="margin-bottom:0">
+          <input class="form-input" id="email-smtp-port" type="number" placeholder="Port" style="max-width:100px;margin-bottom:0">
+        </div>
+        <div class="form-row">
+          <input class="form-input" id="email-smtp-username" placeholder="SMTP username" style="margin-bottom:0">
+          <input class="form-input" id="email-smtp-password" type="password" placeholder="SMTP password (leave blank to keep current)" style="margin-bottom:0">
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;margin:0 0 14px;font-size:13px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="email-use-tls"> STARTTLS</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="email-use-ssl"> SSL</label>
+          <span id="email-password-status" style="color:#94a3b8;font-size:12px"></span>
+        </div>
+        <div class="form-row">
+          <input class="form-input" id="email-from-address" placeholder="From address (e.g. news@yoursite.com)" style="margin-bottom:0">
+          <input class="form-input" id="email-from-name" placeholder="From name" style="margin-bottom:0">
+        </div>
+        <p style="font-size:11px;color:#94a3b8;margin:8px 0 14px">Sending real mail from this address requires SPF, DKIM and DMARC DNS records on its domain — your SMTP provider's dashboard has the exact values. Without them, mail lands in spam (or gets rejected) no matter how correctly the fields above are set.</p>
+
+        <h3 style="margin-top:22px">Sign-up Page Content</h3>
+        <label class="form-label">Title</label>
+        <input class="form-input" id="email-page-title" maxlength="200">
+        <label class="form-label">Body</label>
+        <textarea class="form-input" id="email-page-body" rows="3" style="resize:vertical;font:inherit"></textarea>
+        <label class="form-label">Footer (optional)</label>
+        <textarea class="form-input" id="email-page-footer" rows="2" style="resize:vertical;font:inherit"></textarea>
+        <label class="form-label">Consent checkbox label</label>
+        <input class="form-input" id="email-consent-label" maxlength="300">
+        <p style="font-size:11px;color:#94a3b8;margin:-8px 0 14px">This single checkbox is the only consent a contact ever gives — it covers every campaign category below (Advertisement, Product announcement, etc.). Categories are a record-keeping label for your own compliance log, not a separate per-topic opt-in; unsubscribing also always removes a contact from every category at once.</p>
+        <label class="form-label">Links shown on the page (optional)</label>
+        <div id="email-links-rows" style="margin-bottom:10px"></div>
+        <button class="btn-sm" type="button" onclick="addEmailLinkRow()">+ Add link</button>
+
+        <div style="margin-top:18px">
+          <button class="form-submit" onclick="saveEmailSettings()">Save Settings</button>
+          <button class="btn-sm" style="margin-left:8px" onclick="sendEmailTestMessage()">Send Test E-mail</button>
+          <a href="/mail" target="_blank" rel="noopener" class="btn-sm" style="margin-left:8px;text-decoration:none;display:inline-block">Preview Page ↗</a>
+        </div>
+      </div>
+
+      <div class="settings-section" style="max-width:900px">
+        <h3>Compose &amp; Send</h3>
+        <div class="form-row">
+          <input class="form-input" id="email-subject" placeholder="Subject" style="margin-bottom:0;flex:2" maxlength="255">
+          <select id="email-category" class="form-input" style="margin-bottom:0;flex:1">
+            <option value="advertisement">Advertisement</option>
+            <option value="product_announcement">Product announcement</option>
+            <option value="acceptance">Acceptance / confirmation</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <p style="font-size:11px;color:#94a3b8;margin:-8px 0 6px">Category is a label for this send's own log entry, not a filter — every verified, opted-in contact can receive any category.</p>
+        <textarea class="form-input" id="email-body" rows="5" placeholder="Plain text — one paragraph per line" style="resize:vertical;font:inherit"></textarea>
+        <p style="font-size:12px;color:#64748b;margin:-8px 0 6px">Tip: type <code>{user}</code> (or <code>@user</code>) anywhere in the subject or body and it's replaced with each recipient's saved name on send. With no name on file it falls back to “there”.</p>
+        <p style="font-size:12px;color:#64748b;margin:0 0 14px"><span id="email-selected-count">0</span> recipient(s) selected from the contacts table below. Only verified, opted-in addresses can ever be selected.</p>
+        <div class="form-row" style="align-items:center">
+          <input class="form-input" id="email-test-address" placeholder="you@example.com" style="margin-bottom:0;flex:2" maxlength="255">
+          <input class="form-input" id="email-test-name" placeholder="Sample name for {user} (optional)" style="margin-bottom:0;flex:2" maxlength="128">
+          <button class="btn-sm" style="white-space:nowrap" onclick="sendEmailPreviewTest()">Send Test of This</button>
+        </div>
+        <p style="font-size:12px;color:#64748b;margin:6px 0 14px">Sends one rendered copy of the composed message above (placeholders filled with the sample name) to that address so you can check it before broadcasting. Rate-limited and logged.</p>
+        <button class="form-submit" style="background:#7c3aed" onclick="sendEmailBroadcast()">Send Campaign</button>
+        <div id="email-send-result" style="margin-top:14px;font-size:13px"></div>
+      </div>
+
+      <div class="settings-section" style="max-width:1100px">
+        <h3>Recent Campaigns</h3>
+        <p style="font-size:12px;color:#64748b;margin:0 0 10px">A campaign is queued instantly and sent in the background a few recipients at a time — "sending…" here means the worker is still working through the list.</p>
+        <button class="btn-sm" type="button" onclick="loadBroadcastJobs()">Refresh</button>
+        <table class="gen-table" style="margin-top:10px">
+          <thead><tr><th>Subject</th><th>Category</th><th>Progress</th><th>Status</th><th>Sent by</th><th>Date</th></tr></thead>
+          <tbody id="email-jobs-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="settings-section" style="max-width:1100px">
+        <h3>Contacts</h3>
+        <div class="form-row">
+          <input id="email-contact-search" placeholder="Search e-mail or name" style="flex:2">
+          <select id="email-contact-filter" style="max-width:160px">
+            <option value="">All</option>
+            <option value="true">Verified</option>
+            <option value="false">Unverified</option>
+          </select>
+          <button class="btn-sm" type="button" onclick="loadEmailContacts()">Filter</button>
+          <button class="btn-sm" type="button" onclick="selectAllVerifiedContacts()">Select all verified</button>
+          <button class="btn-sm" type="button" onclick="exportEmailContactsCsv()">Export CSV</button>
+        </div>
+        <table class="gen-table">
+          <thead><tr><th></th><th>E-mail</th><th>Name</th><th>Status</th><th>Consent given</th><th>Signed up</th><th></th></tr></thead>
+          <tbody id="email-contacts-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="settings-section" style="max-width:1100px">
+        <h3>Send Log</h3>
+        <button class="btn-sm" type="button" onclick="loadEmailLog()">Refresh</button>
+        <table class="gen-table" style="margin-top:10px">
+          <thead><tr><th>To</th><th>Subject</th><th>Kind</th><th>Category</th><th>Status</th><th>Sent by</th><th>Date</th></tr></thead>
+          <tbody id="email-log-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Blacklist page -->
+    <!-- Ban Appeals page -->
+    <div class="page" id="page-appeals" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>⚖️ Ban Appeals</h2>
+      </div>
+      <div id="appeals-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+
+    <div class="page" id="page-blacklist">
+      <div class="page-header">
+        <h2>🚫 Blocklist</h2>
+      </div>
+      <div class="add-bl-row">
+        <select id="new-bl-kind" style="padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none">
+          <option value="ip">IP Address</option>
+          <option value="visitor">Visitor ID</option>
+        </select>
+        <input id="new-bl-ip" placeholder="IP address or visitor ID" style="max-width:240px">
+        <input id="new-bl-reason" placeholder="Reason (optional)">
+        <button class="form-submit" onclick="addBlacklist()">Add</button>
+      </div>
+      <table class="bl-table" id="bl-table">
+        <thead><tr><th>Type</th><th>Value</th><th>Reason</th><th>Date</th><th></th></tr></thead>
+        <tbody id="bl-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Data page (visitor lookup + bulk delete + whole-DB overview) -->
+    <div class="page" id="page-visitor-lookup" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>🗄️ Data</h2>
+      </div>
+      <p style="font-size:13px;color:#64748b;margin-bottom:14px">Search visitors by ID, name or email to view a profile, delete one or several at once, and see how many rows live in every table.</p>
+      <div class="add-bl-row" style="margin-bottom:14px">
+        <input id="vl-search" placeholder="Visitor ID, name or email…" style="max-width:340px" onkeydown="if(event.key==='Enter')runVisitorSearch()">
+        <button class="form-submit" onclick="runVisitorSearch()">Search</button>
+      </div>
+      <div id="vl-bulk-bar" style="display:none;align-items:center;gap:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;margin-bottom:10px">
+        <span id="vl-bulk-count" style="font-size:12px;color:#991b1b;font-weight:600">0 selected</span>
+        <button class="btn-sm danger" onclick="bulkDeleteSelectedVisitors()">🗑️ Delete selected (recoverable 14 days)</button>
+        <button class="btn-sm" onclick="clearVlSelection()">Clear</button>
+      </div>
+      <div id="vl-select-all-row" style="display:none;margin-bottom:6px">
+        <label style="font-size:12px;color:#64748b;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="vl-select-all" onclick="toggleVlSelectAll(this.checked)"> Select all results
+        </label>
+      </div>
+      <div id="vl-results" style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px"></div>
+
+      <div id="vl-profile" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:24px"></div>
+
+      <div style="border-top:1px solid #e2e8f0;padding-top:18px;margin-bottom:24px">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:4px">🗄️ Recently Deleted (recoverable)</h3>
+        <p style="font-size:12px;color:#94a3b8;margin-bottom:12px">Deleted visitor data (single or bulk) is archived per-visitor for 14 days. You can restore it or remove it permanently.</p>
+        <div id="vl-archive-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div style="border-top:1px solid #e2e8f0;padding-top:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <h3 style="font-size:15px;font-weight:700">📊 Database Overview</h3>
+          <button class="btn-sm" onclick="loadDataOverview()">↻ Refresh</button>
+        </div>
+        <p style="font-size:12px;color:#94a3b8;margin-bottom:12px">Read-only row counts across every table. Loaded only when you open this tab or click Refresh — nothing here runs in the background. Tables with their own management screen (agents, bots, KB, forms, cookies, audit log…) are counted here but edited from their own tab, not this one.</p>
+        <div id="data-overview-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- Bots page -->
+    <div class="page" id="page-botflow" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <!-- Bot list view -->
+      <div id="bots-list-view">
+        <div class="page-header">
+          <h2>🤖 Bots</h2>
+          <button class="form-submit" onclick="showCreateBotPanel()">+ New Bot</button>
+        </div>
+        <div id="create-bot-panel" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:16px;max-width:680px">
+          <h3 style="margin:0 0 14px;font-size:14px;font-weight:700">Create New Bot</h3>
+          <div class="form-field">
+            <label>Bot Name</label>
+            <input id="nb-name" placeholder="e.g. Support Bot">
+          </div>
+          <div class="form-field">
+            <label>Greeting Message</label>
+            <textarea id="nb-greeting" rows="2" placeholder="Hello! How can I help you?"></textarea>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="form-submit" onclick="saveNewBot()">Create</button>
+            <button class="btn-sm" onclick="document.getElementById('create-bot-panel').style.display='none'">Cancel</button>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-bottom:16px;max-width:680px;display:flex;align-items:center;gap:12px">
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:#1e293b">Default match threshold</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:2px">Used by bots that don't set their own threshold (0–100)</div>
+          </div>
+          <input id="bot-default-threshold" type="number" min="0" max="100" style="width:70px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+          <button class="btn-sm" onclick="saveBotDefaultThreshold()">Save</button>
+        </div>
+        <div id="bots-list" style="display:flex;flex-direction:column;gap:10px;max-width:680px"></div>
+      </div>
+      <!-- Bot detail view -->
+      <div id="bots-detail-view" style="display:none;max-width:780px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn-sm" onclick="backToBotsList()">← Back</button>
+          <h3 id="bd-bot-name" style="font-size:16px;font-weight:700;flex:1"></h3>
+          <button class="btn-sm" id="bd-enabled-btn" onclick="toggleBotEnabled()"></button>
+          <button class="form-submit" id="bd-default-btn" onclick="toggleBotDefault()"></button>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:16px">
+          <div class="form-field">
+            <label>Greeting Message</label>
+            <textarea id="bd-greeting" rows="2"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-field" style="flex:1;margin-bottom:0">
+              <label>Similarity Threshold (blank = use default)</label>
+              <input id="bd-threshold" type="number" min="0" max="100" placeholder="default">
+            </div>
+            <div class="form-field" style="flex:1;margin-bottom:0">
+              <label>Priority (tie-break across bots)</label>
+              <input id="bd-priority" type="number" value="0">
+            </div>
+          </div>
+          <div class="form-field" style="margin-top:12px">
+            <label>Greeting Options (shown on first contact — only the default bot's greeting is used)</label>
+            <div id="bd-opts-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
+            <button class="btn-sm" type="button" onclick="addBotOption()">+ Add Option</button>
+          </div>
+          <button class="form-submit" onclick="saveBotDetails()" style="margin-top:10px">Save</button>
+        </div>
+        <!-- Rules -->
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px">
+          <div class="page-header" style="margin-bottom:14px">
+            <h4 style="font-size:14px;font-weight:700">Keyword Rules</h4>
+            <button class="form-submit" onclick="showAddRulePanel()">+ Add Rule</button>
+          </div>
+          <div id="add-rule-panel" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:12px">
+            <div class="form-field">
+              <label>Trigger phrases (one per line)</label>
+              <textarea id="br-triggers" rows="3" placeholder="iade nasıl yapılır&#10;kargo ne zaman gelir"></textarea>
+            </div>
+            <div class="form-field">
+              <label>Reply</label>
+              <textarea id="br-reply" rows="2" placeholder="Bot's reply when this rule matches"></textarea>
+            </div>
+            <div class="form-row">
+              <select id="br-department"></select>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;flex:1"><input type="checkbox" id="br-enabled" checked> Enabled</label>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="form-submit" onclick="saveRule()">Add</button>
+              <button class="btn-sm" onclick="document.getElementById('add-rule-panel').style.display='none'">Cancel</button>
+            </div>
+          </div>
+          <div id="rules-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <p id="rules-empty" style="font-size:13px;color:#94a3b8;text-align:center;padding:20px 0;display:none">No keyword rules yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legal Consents page -->
+    <div class="page" id="page-legal-consents" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>📜 Legal Consents</h2>
+      </div>
+      <p style="font-size:12px;color:#64748b;margin-bottom:12px;max-width:680px">Accept/decline records from a bot's "agreement" option button (Bot Flows page) — kept for compliance proof. content_snapshot is the exact text shown at the moment of each decision.</p>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn-sm" onclick="loadLegalConsents()">Refresh</button>
+        <button class="btn-sm danger" onclick="clearLegalConsents()">Clear Log</button>
+      </div>
+      <table class="bl-table" id="lc-table">
+        <thead><tr><th>Visitor</th><th>Option</th><th>Mode</th><th>Decision</th><th>Date</th><th></th></tr></thead>
+        <tbody id="lc-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Schedule page -->
+    <div class="page" id="page-schedule">
+      <div class="page-header">
+        <h2>🕐 Work Hours</h2>
+      </div>
+      <div class="schedule-card">
+        <h3>Select Agent</h3>
+        <select class="sched-agent-select" id="sched-agent-select" onchange="loadSchedule()">
+          <option value="">Select an agent...</option>
+        </select>
+        <div id="sched-form" style="display:none">
+          <div class="form-field" style="margin-bottom:12px">
+            <label>Timezone</label>
+            <input class="tz-input" id="sched-tz" value="Europe/Istanbul">
+          </div>
+          <div id="day-rows"></div>
+          <button class="form-submit" style="margin-top:16px" onclick="saveSchedule()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile page -->
+    <div class="page" id="page-profile">
+      <div class="profile-card">
+        <h3>👤 My Profile</h3>
+        <div class="profile-avatar-preview" id="prof-avatar-preview">A</div>
+        <label class="form-label">Color</label>
+        <div class="profile-color-row" id="avatar-color-row"></div>
+        <label class="form-label">Username</label>
+        <input class="form-input" id="prof-username" readonly style="background:#f8fafc;color:#64748b">
+        <label class="form-label">Display Name</label>
+        <input class="form-input" id="prof-displayname" placeholder="Your display name">
+        <button class="form-submit" onclick="saveProfile()">Save Profile</button>
+      </div>
+      <div class="profile-card">
+        <h3>🔐 Change Password</h3>
+        <label class="form-label">New Password</label>
+        <input class="form-input" id="prof-new-password" type="password" placeholder="New password">
+        <label class="form-label">Confirm Password</label>
+        <input class="form-input" id="prof-confirm-password" type="password" placeholder="Confirm password">
+        <button class="form-submit" onclick="changePassword()">Change Password</button>
+      </div>
+      <div class="profile-card">
+        <h3>🛡️ Two-Factor Authentication</h3>
+        <div id="tfa-disabled-block">
+          <p style="font-size:12px;color:#64748b;margin:0 0 12px">Add an extra verification step at login using an authenticator app (Google Authenticator, Authy, 1Password, etc). Required to access Backup &amp; Restore.</p>
+          <button class="form-submit" onclick="start2faSetup()">Enable Two-Factor Authentication</button>
+        </div>
+        <div id="tfa-setup-block" style="display:none">
+          <p style="font-size:12px;color:#64748b;margin:0 0 10px">Add this account to your authenticator app, then enter the 6-digit code it shows to confirm.</p>
+          <label class="form-label">Secret (manual entry)</label>
+          <input class="form-input" id="tfa-secret-text" readonly style="background:#f8fafc;color:#64748b;font-family:monospace">
+          <label class="form-label">Setup link (otpauth://)</label>
+          <input class="form-input" id="tfa-uri-text" readonly style="background:#f8fafc;color:#64748b;font-size:11px">
+          <label class="form-label">6-digit code</label>
+          <input class="form-input" id="tfa-setup-code" placeholder="123456" maxlength="6" style="max-width:160px">
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="form-submit" onclick="confirm2faSetup()">Verify &amp; Enable</button>
+            <button class="btn-sm" onclick="cancel2faSetup()">Cancel</button>
+          </div>
+        </div>
+        <div id="tfa-codes-block" style="display:none">
+          <p style="font-size:13px;color:#dc2626;font-weight:600;margin:0 0 10px">Save these one-time backup codes somewhere safe. Each works once if you lose access to your authenticator app — they will not be shown again.</p>
+          <pre id="tfa-codes-list" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:13px;line-height:1.6"></pre>
+          <button class="form-submit" onclick="dismiss2faCodes()">Done</button>
+        </div>
+        <div id="tfa-enabled-block" style="display:none">
+          <p style="font-size:13px;color:#16a34a;font-weight:600;margin:0 0 14px">✓ Two-factor authentication is enabled on your account.</p>
+          <label class="form-label">Current Password</label>
+          <input class="form-input" id="tfa-disable-password" type="password" placeholder="Enter your password to disable">
+          <button class="form-submit" onclick="disable2fa()" style="background:#dc2626">Disable Two-Factor Authentication</button>
+        </div>
+      </div>
+      <div class="profile-card">
+        <h3>🎮 Discord Account</h3>
+        <p style="font-size:12px;color:#64748b;margin:0 0 12px">Link your Discord account to use slash commands in your server (e.g. <code>/blacklist</code>) as yourself — commands only work for linked accounts with the matching permission.</p>
+        <div id="dc-link-unlinked">
+          <button class="form-submit" onclick="startDiscordLink()">Link Discord Account</button>
+          <div id="dc-link-code-block" style="display:none;margin-top:12px">
+            <p style="font-size:12px;color:#475569;margin:0 0 8px">In your Discord server, run:</p>
+            <input class="form-input" id="dc-link-code-text" readonly style="background:#f8fafc;color:#111827;font-family:monospace;font-weight:700;text-align:center">
+            <p style="font-size:11px;color:#94a3b8;margin:8px 0 0">This code expires in 10 minutes and can only be used once.</p>
+          </div>
+        </div>
+        <div id="dc-link-linked" style="display:none">
+          <p style="font-size:13px;color:#16a34a;font-weight:600;margin:0 0 10px">✓ Linked to Discord user ID <span id="dc-link-uid" style="font-family:monospace"></span></p>
+          <button class="form-submit" onclick="unlinkDiscord()" style="background:#dc2626">Unlink Discord Account</button>
+        </div>
+      </div>
+      <div class="profile-card" id="wp-card" style="display:none">
+        <h3>🔔 Push Notifications</h3>
+        <p style="font-size:12px;color:#64748b;margin:0 0 12px">Get notified on this device when a visitor messages you here, even with the panel closed.</p>
+        <div id="wp-unsupported" style="display:none">
+          <p style="font-size:13px;color:#94a3b8">Push notifications aren't supported in this browser.</p>
+        </div>
+        <div id="wp-off">
+          <button class="form-submit" onclick="enableWebPush()">Enable on This Device</button>
+        </div>
+        <div id="wp-on" style="display:none">
+          <p style="font-size:13px;color:#16a34a;font-weight:600;margin:0 0 10px">✓ Enabled on this device.</p>
+          <button class="btn-sm" onclick="testWebPush()">Send Test Notification</button>
+          <button class="form-submit" onclick="disableWebPush()" style="background:#dc2626;margin-top:8px">Disable on This Device</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings page (admin only) -->
+    <div class="page" id="page-settings">
+      <div class="settings-section">
+        <h3>🌐 Site Settings</h3>
+        <div class="settings-row">
+          <label>Site Name</label>
+          <input type="text" id="set-site-name" placeholder="Reola Support">
+        </div>
+        <div class="settings-row">
+          <label>Widget Color</label>
+          <input type="color" id="set-widget-color" value="#2563eb" style="width:46px;height:34px;border:1px solid #e2e8f0;border-radius:7px;padding:2px;cursor:pointer">
+        </div>
+        <div class="settings-row">
+          <label>Greeting Message</label>
+          <textarea id="set-welcome-msg" placeholder="Hello! How can I help you?"></textarea>
+        </div>
+        <!-- DEAD: saved to config.chat.offline_message, but the widget never
+             displays this text anywhere (the UI that used to show it was
+             disabled). Kept editable in case it's wired back up later. -->
+        <div class="settings-row">
+          <label>Offline Message</label>
+          <input type="text" id="set-offline-msg" placeholder="We're offline right now...">
+        </div>
+        <div class="settings-row">
+          <label>Proactive Open (seconds)</label>
+          <input type="number" id="set-proactive" min="0" max="300" placeholder="0 = disabled" style="width:120px">
+        </div>
+        <div class="settings-row">
+          <label>Notification Sound</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-notif-sound" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span>Open</span>
+          </div>
+        </div>
+        <div class="settings-row">
+          <label>Ask Name &amp; Email First</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-require-info-form" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span>On</span>
+          </div>
+          <small style="color:#94a3b8;margin-left:8px">Off = visitors go straight to chat without a pre-chat form</small>
+        </div>
+        <div class="settings-row">
+          <label>Require Chat E-mail Confirmation</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-require-chat-email-verification">
+              <span class="toggle-slider"></span>
+            </label>
+            <span>Off</span>
+          </div>
+          <small style="color:#94a3b8;margin-left:8px">Sends a confirm link to the visitor's chat e-mail in the background — chat is never blocked on it. Separate from the marketing opt-in list.</small>
+        </div>
+        <div class="settings-row">
+          <label>Restrict File Uploads Until Confirmed</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-restrict-uploads-until-verified">
+              <span class="toggle-slider"></span>
+            </label>
+            <span>Off</span>
+          </div>
+          <small style="color:#94a3b8;margin-left:8px">Only takes effect when chat e-mail confirmation above is on</small>
+        </div>
+        <div style="margin-top:16px">
+          <button class="form-submit" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>🎨 Widget Appearance &amp; Language</h3>
+        <div class="settings-row">
+          <label>Open Window Size</label>
+          <select id="set-widget-size-mode" onchange="onWidgetSizeModeChange()" style="width:160px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+            <option value="mini">Mini</option>
+            <option value="medium">Medium</option>
+            <option value="full">Full screen</option>
+            <option value="manual">Manual (visitor resizes)</option>
+          </select>
+          <small style="color:#94a3b8;margin-left:8px">Size of the chat window once opened. Mini/Medium/Full scale automatically on larger screens.</small>
+        </div>
+        <div class="settings-row" id="row-widget-width">
+          <label>Default Widget Width (px)</label>
+          <input type="number" id="set-widget-width" min="280" max="560" step="10" placeholder="360" style="width:120px">
+          <small style="color:#94a3b8;margin-left:8px">280–560 range · Only used in Manual mode · Visitors can also resize from the edge</small>
+        </div>
+        <div class="settings-row">
+          <label>Position</label>
+          <select id="set-widget-position" style="width:160px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+            <option value="right">Bottom right</option>
+            <option value="left">Bottom left</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label>Language</label>
+          <select id="set-widget-lang" onchange="onWidgetLangChange()" style="width:160px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+            <option value="tr">Turkish</option>
+            <option value="en">English</option>
+            <option value="de">German</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label>Button Icon</label>
+          <input type="text" id="set-widget-icon" maxlength="4" placeholder="e.g. 💬 (empty = default)" style="width:160px">
+          <small style="color:#94a3b8;margin-left:8px">Emoji or single character</small>
+        </div>
+        <div class="settings-row">
+          <label>Corner Radius (px)</label>
+          <input type="number" id="set-widget-radius" min="0" max="28" step="2" placeholder="16" style="width:120px">
+          <small style="color:#94a3b8;margin-left:8px">0–28 px</small>
+        </div>
+        <div style="margin-top:16px">
+          <button class="form-submit" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>🏷️ Branding &amp; White-Label</h3>
+        <div class="settings-row" id="row-widget-logo-url">
+          <label>Widget Logo URL</label>
+          <input type="text" id="set-widget-logo-url" placeholder="https://example.com/logo.png" style="width:320px">
+          <small style="color:#94a3b8;margin-left:8px">Replaces the chat button &amp; header icon. Leave empty for default.</small>
+        </div>
+        <div class="settings-row" id="row-brand-name">
+          <label>Brand Name</label>
+          <input type="text" id="set-brand-name" maxlength="128" placeholder="Reola Support" style="width:240px">
+          <small style="color:#94a3b8;margin-left:8px">Replaces "Reola Support" throughout this admin panel.</small>
+        </div>
+        <div class="settings-row" id="row-brand-logo-url">
+          <label>Login Page Logo URL</label>
+          <input type="text" id="set-brand-logo-url" placeholder="https://example.com/logo.png" style="width:320px">
+          <small style="color:#94a3b8;margin-left:8px">Replaces the 💬 mark on the sign-in screen.</small>
+        </div>
+        <div style="margin-top:16px">
+          <button class="form-submit" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>📝 Widget Text Overrides</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Empty fields use the default text for the selected language. Override widget text here.</p>
+        <div id="widget-texts-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+        <div style="margin-top:16px">
+          <button class="form-submit" onclick="saveWidgetTexts()">Save Texts</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>🔔 Proactive Bubbles</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Shown as bubbles above the chat button when it is closed. Clicking opens the chat.</p>
+        <div class="settings-row">
+          <label>Show Again After Dismiss</label>
+          <select id="set-bubble-dismiss" style="padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none;width:200px">
+            <option value="0">Show every session</option>
+            <option value="1">Show again after 1 day</option>
+            <option value="3">Show again after 3 days</option>
+            <option value="7">Show again after 7 days</option>
+            <option value="14">Show again after 14 days</option>
+            <option value="999">Never show again</option>
+          </select>
+        </div>
+        <div style="margin-top:10px">
+          <button class="form-submit" onclick="saveBubbleDismiss()">Save</button>
+        </div>
+        <div id="bubbles-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;margin-top:16px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:180px">
+            <label style="font-size:11px;font-weight:600;color:#64748b">Text</label>
+            <input type="text" id="bubble-input" placeholder="Need help? 👋" style="width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <label style="font-size:11px;font-weight:600;color:#64748b">Color</label>
+            <input type="color" id="bubble-color" value="#1e293b" style="width:46px;height:38px;border:1px solid #e2e8f0;border-radius:7px;padding:2px;cursor:pointer">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <label style="font-size:11px;font-weight:600;color:#64748b">Size</label>
+            <select id="bubble-size" style="padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+              <option value="small">Small</option>
+              <option value="normal" selected>Normal</option>
+              <option value="large">Large</option>
+            </select>
+          </div>
+          <button class="form-submit" onclick="addBubble()">Add</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>📚 Knowledge Base &amp; Home Tab</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Controls the widget's Home tab (latest articles + name/email capture) and the helpful/not-helpful voting buttons on Knowledge Base articles. Manage articles themselves from the Knowledge Base page.</p>
+        <div class="settings-row">
+          <label>Show Home Tab</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-home-tab-enabled" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span>On</span>
+          </div>
+          <small style="color:#94a3b8;margin-left:8px">Off = widget only shows Chat &amp; Help tabs</small>
+        </div>
+        <div class="settings-row">
+          <label>Home Tab Article Count</label>
+          <input type="number" id="set-home-articles-count" min="1" max="20" placeholder="5" style="width:120px">
+          <small style="color:#94a3b8;margin-left:8px">1–20 latest published articles shown on Home</small>
+        </div>
+        <div class="settings-row">
+          <label>Show Recent Articles Section</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-home-show-articles" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span>On</span>
+          </div>
+        </div>
+        <div class="settings-row">
+          <label>Show Notifications Section</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-home-show-notifications" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span>On</span>
+          </div>
+          <small style="color:#94a3b8;margin-left:8px">Author items in News &amp; Notifications</small>
+        </div>
+        <div class="settings-row">
+          <label>Show News Section</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-home-show-news" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span>On</span>
+          </div>
+          <small style="color:#94a3b8;margin-left:8px">Author items in News &amp; Notifications</small>
+        </div>
+        <div class="settings-row">
+          <label>Helpful / Not Helpful Voting</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="set-kb-feedback-enabled" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span>On</span>
+          </div>
+          <small style="color:#94a3b8;margin-left:8px">Shows 👍/👎 buttons on Knowledge Base article pages</small>
+        </div>
+        <div class="settings-row">
+          <label>Voting Button Position</label>
+          <select id="set-kb-feedback-position" style="width:160px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+            <option value="bottom">Bottom of article</option>
+            <option value="top">Top of article</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label>Unique View Tracking</label>
+          <select id="set-kb-view-tracking-mode" style="width:200px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+            <option value="ip">By IP address</option>
+            <option value="identity">By visitor name/e-mail</option>
+          </select>
+          <small style="color:#94a3b8;margin-left:8px">How the Knowledge Base dashboard de-duplicates article views</small>
+        </div>
+        <div style="margin-top:16px">
+          <button class="form-submit" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cookies page -->
+    <div class="page" id="page-cookies" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>🍪 Cookie Consent</h2>
+      </div>
+
+      <div class="settings-section">
+        <h3>🔔 Notice &amp; Consent</h3>
+        <div class="settings-row">
+          <label>Show Notice</label>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="ck-enabled" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span id="ck-enabled-label">Open</span>
+          </div>
+        </div>
+        <div class="settings-row">
+          <label>Mode</label>
+          <select id="ck-mode" style="width:240px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+            <option value="notice">Notice only (informational)</option>
+            <option value="consent">Require consent (Accept / Reject)</option>
+          </select>
+          <small style="color:#94a3b8;margin-left:8px">Consent mode shows Accept all / Reject optional / Customize</small>
+        </div>
+        <div class="settings-row">
+          <label>Banner Position</label>
+          <select id="ck-position" style="width:240px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+            <option value="bottom">Bottom bar (inside widget)</option>
+            <option value="corner">Corner card (floating)</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label>Notice Text (TR)</label>
+          <textarea id="ck-text-tr" placeholder="Boş bırakılırsa varsayılan Türkçe metin kullanılır"></textarea>
+        </div>
+        <div class="settings-row">
+          <label>Notice Text (EN)</label>
+          <textarea id="ck-text-en" placeholder="Leave empty to use the default English text"></textarea>
+        </div>
+        <div style="margin-top:16px">
+          <button class="form-submit" onclick="saveCookieSettings()">Save</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>🔘 Button Labels</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Leave empty to use the default label for the widget language.</p>
+        <div class="settings-row">
+          <label>Accept All</label>
+          <input type="text" id="ck-accept-label" placeholder="Accept all">
+        </div>
+        <div class="settings-row">
+          <label>Reject Optional</label>
+          <input type="text" id="ck-reject-label" placeholder="Reject optional">
+        </div>
+        <div class="settings-row">
+          <label>Customize</label>
+          <input type="text" id="ck-customize-label" placeholder="Customize">
+        </div>
+        <div class="settings-row">
+          <label>Save Preferences</label>
+          <input type="text" id="ck-save-label" placeholder="Save preferences">
+        </div>
+        <div style="margin-top:16px">
+          <button class="form-submit" onclick="saveCookieSettings()">Save</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>🔗 Links</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Add as many links as you like (Cookie Policy, Privacy Policy, etc.). Shown in the notice.</p>
+        <div class="add-bl-row">
+          <input id="new-ck-link-label" placeholder="Link label (e.g. Cookie Policy)">
+          <input id="new-ck-link-url" placeholder="https://example.com/cookies">
+          <button class="form-submit" onclick="addCookieLink()">Add Link</button>
+        </div>
+        <div id="ck-links-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>🗂️ Categories</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Consent groups. Required categories are always on; optional ones can be accepted or rejected by visitors.</p>
+        <div class="add-bl-row">
+          <input id="new-cat-name" placeholder="Category name (e.g. Analytics)">
+          <input id="new-cat-desc" placeholder="Description (optional)">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap">
+            <input type="checkbox" id="new-cat-required"> Required
+          </label>
+          <button class="form-submit" onclick="addCookieCategory()">Add</button>
+        </div>
+        <table class="bl-table" id="cat-table">
+          <thead><tr><th>Name</th><th>Key</th><th>Description</th><th>Required</th><th></th></tr></thead>
+          <tbody id="cat-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>📋 Cookie / Storage Definitions</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Documented for visitors in the consent details. Assign each to a category.</p>
+        <div class="add-bl-row" style="flex-wrap:wrap">
+          <input id="new-ck-name" placeholder="Cookie name" style="max-width:160px">
+          <select id="new-ck-category" style="padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none"></select>
+          <input id="new-ck-desc" placeholder="Purpose" style="max-width:180px">
+          <input id="new-ck-provider" placeholder="Provider" style="max-width:120px">
+          <input id="new-ck-duration" placeholder="Duration" style="max-width:110px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap">
+            <input type="checkbox" id="new-ck-mandatory"> Mandatory
+          </label>
+          <button class="form-submit" onclick="addCookieDef()">Add</button>
+        </div>
+        <table class="bl-table" id="ck-table">
+          <thead><tr><th>Name</th><th>Category</th><th>Provider</th><th>Duration</th><th>Description</th><th>Mandatory</th><th></th></tr></thead>
+          <tbody id="ck-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="settings-section" style="margin-top:16px">
+        <h3>📜 Consent Log</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Recent visitor consent choices (most recent first, last 200).</p>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <button class="btn-sm" onclick="loadCookieConsents()">Refresh</button>
+          <button class="btn-sm danger" onclick="clearCookieConsents()">Clear Log</button>
+        </div>
+        <table class="bl-table" id="ck-consent-table">
+          <thead><tr><th>Visitor</th><th>Accepted</th><th>Date</th></tr></thead>
+          <tbody id="ck-consent-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Live Visitors page -->
+    <div class="page" id="page-visitors" style="flex-direction:column;overflow-y:auto">
+      <div class="page-header">
+        <h2>👥 Live Visitors</h2>
+        <button class="form-submit" onclick="loadLiveVisitors()">Refresh</button>
+      </div>
+      <div class="settings-section top-agents-list" style="max-width:700px;margin:0 24px 16px">
+        <h3 style="margin-top:0">Visitors by Country</h3>
+        <div id="visitors-by-country"></div>
+      </div>
+      <div style="padding:0 24px 24px">
+        <table class="gen-table" id="visitors-table">
+          <thead><tr><th>Visitor</th><th>Page</th><th>Location</th><th>Status</th><th>Conversation</th></tr></thead>
+          <tbody id="visitors-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Webhooks page -->
+    <div class="page" id="page-webhooks">
+      <div class="page-header">
+        <h2>🔗 Webhooks</h2>
+        <button class="btn-sm" onclick="openDocEntry('webhooks')">📖 Docs</button>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Add New Webhook</h3>
+        <div class="form-row">
+          <input id="wh-name" placeholder="Name" value="Webhook">
+          <select id="wh-type" style="padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;flex:1">
+            <option value="generic">Generic</option>
+            <option value="slack">Slack</option>
+            <option value="discord">Discord</option>
+            <option value="telegram">Telegram</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <input id="wh-url" placeholder="Webhook URL" style="flex:2">
+          <input id="wh-tg-chat" placeholder="Telegram Chat ID (optional)">
+        </div>
+        <div class="form-row">
+          <input id="wh-events" placeholder='["new_conversation","new_message","offline_message"]' value='["new_conversation","new_message","offline_message"]' style="flex:1">
+        </div>
+        <small style="display:block;color:#94a3b8;margin:-4px 0 12px">Valid events: new_conversation, new_message, offline_message, sla_breach, conversation_closed, agent_assigned, rating_submitted</small>
+        <div class="form-row">
+          <input id="wh-secret" type="password" placeholder="Signing secret (optional — adds X-Webhook-Signature)">
+        </div>
+        <small style="display:block;color:#94a3b8;margin:-4px 0 12px">If set, every POST is signed with HMAC-SHA256 over the raw body: <code>X-Webhook-Signature: sha256=&lt;hex&gt;</code>, so your receiver can verify it genuinely came from this instance.</small>
+        <button class="form-submit" onclick="createWebhook()">Add</button>
+      </div>
+      <div id="webhooks-list"></div>
+    </div>
+
+    <!-- Telegram channel page -->
+    <div class="page" id="page-telegram">
+      <div class="page-header">
+        <h2>✈️ Telegram</h2>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Live Chat over Telegram</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Lets visitors message your support bot directly on Telegram — each DM becomes a conversation in this inbox, just like the website widget. This is separate from the one-way Telegram notification webhook (under Webhooks), which only pings you about new activity.</p>
+        <div class="form-row">
+          <input id="tg-bot-token" placeholder="Bot token (from @BotFather)" style="flex:2">
+        </div>
+        <div class="form-row">
+          <input id="tg-base-url" placeholder="Public base URL (https://yourdomain.com)" style="flex:1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="tg-enabled" checked> Enabled</label>
+        <button class="form-submit" onclick="saveTelegramSetup()">Save &amp; Register Webhook</button>
+        <button class="form-submit" style="background:#dc2626;margin-left:8px" onclick="disableTelegramChannel()">Disable</button>
+      </div>
+      <div class="settings-section" style="max-width:700px">
+        <h3>Status</h3>
+        <div id="tg-status" style="font-size:13px;color:#475569">Loading...</div>
+      </div>
+    </div>
+
+    <!-- WhatsApp channel page -->
+    <div class="page" id="page-whatsapp">
+      <div class="page-header">
+        <h2>💬 WhatsApp</h2>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Live Chat over WhatsApp</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Lets visitors message you directly on WhatsApp via your own Meta App's Cloud API credentials — each conversation becomes a chat in this inbox, just like the website widget. We never provision or pay for a Meta App on your behalf; you create your own and paste its values here.</p>
+        <div class="form-row">
+          <input id="wa-phone-id" placeholder="Phone number ID" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="wa-access-token" placeholder="Access token" style="flex:2">
+        </div>
+        <div class="form-row">
+          <input id="wa-app-secret" placeholder="App secret" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="wa-verify-token" placeholder="Verify token (leave blank to auto-generate)" style="flex:1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="wa-enabled" checked> Enabled</label>
+        <button class="form-submit" onclick="saveWhatsAppSetup()">Save</button>
+        <button class="form-submit" style="background:#dc2626;margin-left:8px" onclick="disableWhatsAppChannel()">Disable</button>
+      </div>
+      <div class="settings-section" style="max-width:700px">
+        <h3>Status</h3>
+        <div id="wa-status" style="font-size:13px;color:#475569">Loading...</div>
+        <p style="font-size:12px;color:#64748b;margin:10px 0 0">In your Meta App's dashboard, point the WhatsApp webhook at <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:11px">/api/channels/whatsapp/webhook</code> on this server and use the verify token shown above after saving.</p>
+      </div>
+    </div>
+
+    <!-- Messenger channel page -->
+    <div class="page" id="page-messenger">
+      <div class="page-header">
+        <h2>💌 Messenger</h2>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Live Chat over Messenger</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Lets visitors message your Facebook Page directly — each DM becomes a conversation in this inbox. We never provision or pay for a Meta App on your behalf; you create your own and paste its values here.</p>
+        <div class="form-row">
+          <input id="mg-access-token" placeholder="Page access token" style="flex:2">
+        </div>
+        <div class="form-row">
+          <input id="mg-app-secret" placeholder="App secret" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="mg-verify-token" placeholder="Verify token (leave blank to auto-generate)" style="flex:1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="mg-enabled" checked> Enabled</label>
+        <button class="form-submit" onclick="saveMessengerSetup()">Save</button>
+        <button class="form-submit" style="background:#dc2626;margin-left:8px" onclick="disableMessengerChannel()">Disable</button>
+      </div>
+      <div class="settings-section" style="max-width:700px">
+        <h3>Status</h3>
+        <div id="mg-status" style="font-size:13px;color:#475569">Loading...</div>
+        <p style="font-size:12px;color:#64748b;margin:10px 0 0">In your Meta App's dashboard, point the Messenger webhook at <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:11px">/api/channels/messenger/webhook</code> on this server and use the verify token shown above after saving.</p>
+      </div>
+    </div>
+
+    <!-- Instagram channel page -->
+    <div class="page" id="page-instagram">
+      <div class="page-header">
+        <h2>📸 Instagram</h2>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Live Chat over Instagram DMs</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Lets visitors message your Instagram professional account directly — each DM becomes a conversation in this inbox. We never provision or pay for a Meta App on your behalf; you create your own and paste its values here.</p>
+        <div class="form-row">
+          <input id="ig-access-token" placeholder="Access token" style="flex:2">
+        </div>
+        <div class="form-row">
+          <input id="ig-app-secret" placeholder="App secret" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="ig-verify-token" placeholder="Verify token (leave blank to auto-generate)" style="flex:1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="ig-enabled" checked> Enabled</label>
+        <button class="form-submit" onclick="saveInstagramSetup()">Save</button>
+        <button class="form-submit" style="background:#dc2626;margin-left:8px" onclick="disableInstagramChannel()">Disable</button>
+      </div>
+      <div class="settings-section" style="max-width:700px">
+        <h3>Status</h3>
+        <div id="ig-status" style="font-size:13px;color:#475569">Loading...</div>
+        <p style="font-size:12px;color:#64748b;margin:10px 0 0">In your Meta App's dashboard, point the Instagram webhook at <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:11px">/api/channels/instagram/webhook</code> on this server and use the verify token shown above after saving.</p>
+      </div>
+    </div>
+
+    <!-- LINE channel page -->
+    <div class="page" id="page-line">
+      <div class="page-header">
+        <h2>💚 LINE</h2>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Live Chat over LINE</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Lets visitors message your LINE Official Account directly — each chat becomes a conversation in this inbox. We never provision or pay for a LINE channel on your behalf; you create your own and paste its values here.</p>
+        <div class="form-row">
+          <input id="ln-access-token" placeholder="Channel access token" style="flex:2">
+        </div>
+        <div class="form-row">
+          <input id="ln-channel-secret" placeholder="Channel secret" style="flex:1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="ln-enabled" checked> Enabled</label>
+        <button class="form-submit" onclick="saveLineSetup()">Save</button>
+        <button class="form-submit" style="background:#dc2626;margin-left:8px" onclick="disableLineChannel()">Disable</button>
+      </div>
+      <div class="settings-section" style="max-width:700px">
+        <h3>Status</h3>
+        <div id="ln-status" style="font-size:13px;color:#475569">Loading...</div>
+        <p style="font-size:12px;color:#64748b;margin:10px 0 0">In the LINE Developers console, point your Official Account's webhook at <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:11px">/api/channels/line/webhook</code> on this server.</p>
+      </div>
+    </div>
+
+    <!-- Email channel page -->
+    <div class="page" id="page-email-channel">
+      <div class="page-header">
+        <h2>✉️ Email Channel</h2>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Live Chat over Email</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Lets visitors email your support mailbox directly — each inbound message becomes a conversation in this inbox, polled over IMAP. This is separate from E-mail Marketing (opt-in broadcast lists). Paste your own mailbox's credentials; IMAP is assumed over SSL and SMTP over STARTTLS.</p>
+        <div class="form-row">
+          <input id="em-imap-host" placeholder="IMAP host" style="flex:2">
+          <input id="em-imap-port" placeholder="IMAP port" value="993" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="em-smtp-host" placeholder="SMTP host" style="flex:2">
+          <input id="em-smtp-port" placeholder="SMTP port" value="587" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="em-username" placeholder="Mailbox username" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="em-password" type="password" placeholder="Mailbox password" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="em-from-name" placeholder="From name (optional)" style="flex:1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="em-enabled" checked> Enabled</label>
+        <button class="form-submit" onclick="saveEmailChannelSetup()">Save</button>
+        <button class="form-submit" style="background:#dc2626;margin-left:8px" onclick="disableEmailChannel()">Disable</button>
+      </div>
+      <div class="settings-section" style="max-width:700px">
+        <h3>Status</h3>
+        <div id="em-status" style="font-size:13px;color:#475569">Loading...</div>
+        <p style="font-size:12px;color:#64748b;margin:10px 0 0">No webhook needed — the server polls this mailbox over IMAP roughly every 30 seconds for new mail.</p>
+      </div>
+    </div>
+
+    <!-- Discord channel page -->
+    <div class="page" id="page-discord">
+      <div class="page-header">
+        <h2>🎮 Discord</h2>
+        <button class="btn-sm" onclick="openDocEntry('discord_channel')">📖 Docs</button>
+      </div>
+      <div id="dc-intent-callout" class="settings-section" style="max-width:700px;margin-bottom:16px;border:2px solid #f59e0b;background:#fffbeb">
+        <h3>⚠️ Before this works: Discord Developer Portal setup</h3>
+        <ol style="font-size:12.5px;color:#475569;margin:8px 0 8px 18px;line-height:1.7">
+          <li>Create an application at <strong>discord.com/developers/applications</strong> and add a <strong>Bot</strong> to it.</li>
+          <li>On the Bot page, enable the <strong>Message Content Intent</strong> — without it, everything members type in ticket channels arrives <em>blank</em>. A valid token does NOT prove this is on; it must be flipped manually.</li>
+          <li>Copy the bot token, the Application ID, and the Public Key (General Information page) into the form below.</li>
+          <li>Set the <strong>Interactions Endpoint URL</strong> on the General Information page to <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:11px">https://yourdomain.com/api/discord/interactions</code> (save this form first — Discord verifies the endpoint's signature check when you save theirs).</li>
+          <li>Invite the bot to your server with permissions to manage channels, manage webhooks, and send messages.</li>
+        </ol>
+        <p id="dc-intent-warning" style="display:none;font-size:12.5px;font-weight:700;color:#dc2626;margin:0 0 8px">
+          Blank messages detected — the Message Content Intent looks DISABLED for this bot. Enable it in the portal, then restart the bot connection by saving below.</p>
+        <a id="dc-portal-link" href="https://discord.com/developers/applications" target="_blank" rel="noopener" style="font-size:12.5px">Open the Discord Developer Portal</a>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Connection</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Members of your own Discord server open private ticket channels via a panel button; everything they type lands here as normal conversations, and your replies are posted back into their channel under your name.</p>
+        <div class="form-row">
+          <input id="dc-bot-token" placeholder="Bot token (leave blank to keep the saved one)" style="flex:2">
+        </div>
+        <div class="form-row">
+          <input id="dc-app-id" placeholder="Application ID" style="flex:1">
+          <input id="dc-guild-id" placeholder="Server (guild) ID" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="dc-public-key" placeholder="Public key (hex, from General Information)" style="flex:1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="dc-enabled" checked> Enabled</label>
+        <button class="form-submit" onclick="saveDiscordSetup()">Save &amp; Verify Bot</button>
+        <button class="form-submit" style="background:#dc2626;margin-left:8px" onclick="disableDiscordChannel()">Disable</button>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Ticket Panel</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">The message with the "open a ticket" button, posted into a channel everyone can see. Right-click a channel in Discord with Developer Mode on to copy its ID.</p>
+        <div class="form-row">
+          <input id="dc-panel-channel" placeholder="Panel channel ID (where the button lives)" style="flex:1">
+          <input id="dc-ticket-category" placeholder="Ticket category ID (optional)" style="flex:1">
+        </div>
+        <div class="form-row">
+          <input id="dc-panel-title" placeholder="Panel title" style="flex:1">
+          <input id="dc-button-label" placeholder="Button label" style="flex:1">
+        </div>
+        <div class="form-row">
+          <textarea id="dc-panel-body" placeholder="Panel text shown above the button" rows="2" style="flex:1"></textarea>
+        </div>
+        <div class="form-row">
+          <textarea id="dc-welcome" placeholder="Welcome message posted into each new ticket — {user} mentions the member" rows="2" style="flex:1"></textarea>
+        </div>
+        <button class="form-submit" onclick="saveDiscordPanel()">Save Panel Settings</button>
+        <button class="form-submit" style="margin-left:8px" onclick="publishDiscordPanel()">📌 Publish Panel to Discord</button>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Slash Commands</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Adds <code>/link</code> (agents link their Discord account) and <code>/blacklist add|remove|list</code> (block/unblock/view blocked Discord users — requires a linked account with the blacklist permission) to your server. Re-synced automatically whenever you save the connection above; use this if you need to retry.</p>
+        <button class="form-submit" onclick="syncDiscordCommands()">🔄 Sync Slash Commands</button>
+        <div id="dc-commands-status" style="font-size:12px;color:#64748b;margin-top:8px"></div>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Status</h3>
+        <div id="dc-status" style="font-size:13px;color:#475569">Loading...</div>
+      </div>
+      <div class="settings-section" style="max-width:700px">
+        <h3>Ticket Transcripts</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">A full message-history snapshot is saved every time a ticket closes — from the panel, <code>/ticket-close</code>, or an auto-close from <code>/blacklist add</code>.</p>
+        <div id="dc-transcripts-list">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Offline Messages page -->
+    <div class="page" id="page-offline-msgs">
+      <div class="page-header">
+        <h2>📬 Offline Messages</h2>
+        <button class="form-submit" onclick="loadOfflineMsgs()">Refresh</button>
+      </div>
+      <table class="gen-table">
+        <thead><tr><th>Visitor</th><th>Email</th><th>Message</th><th>Page</th><th>Date</th><th></th></tr></thead>
+        <tbody id="offline-msgs-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Audit Log page -->
+    <div class="page" id="page-audit">
+      <div class="page-header">
+        <h2>📋 Audit Log</h2>
+        <button class="form-submit" onclick="loadAuditLog()">Refresh</button>
+      </div>
+      <table class="gen-table">
+        <thead><tr><th>Agent</th><th>Action</th><th>Target</th><th>Detail</th><th>Date</th></tr></thead>
+        <tbody id="audit-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Compliance page -->
+    <div class="page" id="page-compliance" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>🛡️ Compliance</h2>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Automated Data Retention</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">Automatically deletes visitor data once it's older than the window below (same archive-then-wipe process as the manual Data page, so every purge is still recoverable for 14 days). Visitors under a legal hold are always skipped. Runs at most once a day.</p>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;cursor:pointer">
+          <input type="checkbox" id="comp-retention-enabled" onchange="saveRetentionPolicy()"> Enable automated retention purge
+        </label>
+        <div class="form-row">
+          <input id="comp-retention-days" type="number" min="30" max="3650" style="flex:1" placeholder="Retention window (days)">
+          <button class="form-submit" onclick="saveRetentionPolicy()">Save</button>
+        </div>
+        <p style="font-size:11px;color:#94a3b8;margin:8px 0 0" id="comp-retention-status">-</p>
+        <button class="btn-sm" style="margin-top:10px" onclick="runRetentionNow()">Run Purge Now</button>
+      </div>
+      <div class="settings-section" style="max-width:700px;margin-bottom:16px">
+        <h3>Legal Holds</h3>
+        <p style="font-size:12px;color:#64748b;margin:-6px 0 14px">A visitor under legal hold is exempt from the automated retention purge above (manual deletion from the Data page still works if you explicitly choose to).</p>
+        <div class="form-row">
+          <input id="comp-hold-visitor-id" placeholder="Visitor ID" style="flex:1">
+          <input id="comp-hold-reason" placeholder="Reason (optional)" style="flex:2">
+          <button class="form-submit" onclick="createLegalHold()">Place Hold</button>
+        </div>
+        <table class="gen-table">
+          <thead><tr><th>Visitor ID</th><th>Reason</th><th>Placed by</th><th>Date</th><th></th></tr></thead>
+          <tbody id="comp-holds-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Backup & Restore page (admin-only) -->
+    <div class="page" id="page-backup" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>💾 Backup &amp; Restore</h2>
+      </div>
+
+      <div class="settings-section" id="backup-2fa-warning" style="display:none;border-color:#fca5a5;background:#fef2f2;max-width:640px">
+        <h3 style="color:#dc2626">🔒 Two-Factor Authentication Required</h3>
+        <p style="font-size:13px;color:#7f1d1d;margin:-6px 0 14px">Backups can overwrite the live database, so this feature requires two-factor authentication on your account before it can be used. Enable it from your Profile page, then come back here.</p>
+        <button class="form-submit" onclick="showPage('profile')">Go to Profile</button>
+      </div>
+
+      <div id="backup-content">
+        <div class="settings-section">
+          <h3>Create Backup</h3>
+          <p style="font-size:12px;color:#64748b;margin:-10px 0 14px">Choose what to include, then download a single .zip archive. A backed-up database keeps message/visitor data encrypted exactly as it is stored on this server. The whole archive is additionally encrypted with the password below — without it, nobody can open the file, even if it leaks.</p>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="bk-c-database" checked> Database (conversations, agents, settings, webhooks)</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="bk-c-uploads" checked> Uploads (chat file attachments)</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="bk-c-config" checked> Config (config.yml)</label>
+          <label class="form-label">Backup Password</label>
+          <input class="form-input" id="bk-password" type="password" placeholder="Choose a password to encrypt this backup" style="max-width:320px;margin-bottom:4px">
+          <p style="font-size:11px;color:#94a3b8;margin:0 0 14px">Not stored anywhere — write it down. Without it, this backup can never be opened again.</p>
+          <button class="form-submit" onclick="downloadBackup()">Download Backup</button>
+        </div>
+
+        <div class="settings-section">
+          <h3>Restore Backup</h3>
+          <p style="font-size:12px;color:#dc2626;margin:-10px 0 14px">Restoring overwrites the selected data on this server. A safety snapshot of whatever gets overwritten is taken automatically right before the change, encrypted with the same password you enter below.</p>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="rs-c-database"> Database</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="rs-c-uploads"> Uploads</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="rs-c-config"> Config</label>
+          <input type="file" id="rs-file" accept=".zip" style="margin-bottom:14px;display:block;font-size:13px">
+          <label class="form-label">Backup Password</label>
+          <input class="form-input" id="rs-password" type="password" placeholder="Password this backup was encrypted with" style="max-width:320px;margin-bottom:14px">
+          <button class="form-submit" onclick="restoreBackup()" style="background:#dc2626">Restore</button>
+          <div id="restore-result" style="margin-top:14px;font-size:13px"></div>
+        </div>
+
+        <div class="settings-section" style="max-width:900px">
+          <h3>Pre-Restore Safety Snapshots</h3>
+          <p style="font-size:12px;color:#64748b;margin:-10px 0 14px">Automatically created right before every restore, encrypted with that restore's password, so a mistaken restore can be undone.</p>
+          <table class="gen-table">
+            <thead><tr><th>File</th><th>Size</th><th>Created</th><th></th></tr></thead>
+            <tbody id="backup-snapshots-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Departments page -->
+    <div class="page" id="page-departments" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>🏢 Departments</h2>
+        <button class="form-submit" onclick="showAddDeptForm()">+ New Department</button>
+      </div>
+      <div id="add-dept-form" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:16px;max-width:600px">
+        <h3 style="margin:0 0 12px;font-size:14px">New Department</h3>
+        <div class="form-row">
+          <input id="dept-name" placeholder="Department name (e.g. Technical Support)">
+          <input id="dept-icon" placeholder="Icon" value="💼" style="max-width:60px;text-align:center">
+          <input id="dept-color" type="color" value="#6366f1" style="width:42px;height:38px;border:1px solid #e2e8f0;border-radius:7px;padding:2px;cursor:pointer">
+        </div>
+        <input id="dept-desc" placeholder="Description (optional)" style="width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;margin-bottom:10px">
+        <div style="display:flex;gap:8px">
+          <button class="form-submit" onclick="createDepartment()">Save</button>
+          <button class="btn-sm" onclick="document.getElementById('add-dept-form').style.display='none'">Cancel</button>
+        </div>
+      </div>
+      <div id="dept-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px"></div>
+    </div>
+
+    <!-- Teams page -->
+    <div class="page" id="page-teams" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>🧑‍🤝‍🧑 Teams</h2>
+        <button class="form-submit" onclick="showAddTeamForm()">+ New Team</button>
+      </div>
+      <div id="add-team-form" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:16px;max-width:600px">
+        <h3 style="margin:0 0 12px;font-size:14px">New Team</h3>
+        <div class="form-row">
+          <input id="team-name" placeholder="Team name (e.g. VIP Support)">
+          <input id="team-color" type="color" value="#6366f1" style="width:42px;height:38px;border:1px solid #e2e8f0;border-radius:7px;padding:2px;cursor:pointer">
+        </div>
+        <input id="team-desc" placeholder="Description (optional)" style="width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;margin-bottom:10px">
+        <div style="display:flex;gap:8px">
+          <button class="form-submit" onclick="createTeam()">Save</button>
+          <button class="btn-sm" onclick="document.getElementById('add-team-form').style.display='none'">Cancel</button>
+        </div>
+      </div>
+      <div id="teams-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px"></div>
+    </div>
+
+    <!-- Contacts page -->
+    <div class="page" id="page-contacts" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header"><h2>👤 Contacts</h2></div>
+      <div class="form-row" style="max-width:500px;margin-bottom:16px">
+        <input id="contacts-search" placeholder="Search by name, email or phone..." style="flex:1" onkeydown="if(event.key==='Enter')loadContacts()">
+        <button class="form-submit" onclick="loadContacts()">Search</button>
+      </div>
+      <div id="contacts-list"></div>
+      <div id="contacts-pagination" style="margin-top:12px;display:flex;gap:8px;align-items:center"></div>
+    </div>
+
+    <!-- Automation page -->
+    <div class="page" id="page-automation" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>⚡ Automation Rules</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm" onclick="openDocEntry('automation_rules')">📖 Docs</button>
+          <button class="form-submit" onclick="openAutomationRuleModal()">+ New Rule</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#64748b;margin:-6px 0 16px;max-width:700px">Conditional routing on top of (not replacing) the existing Bots auto-reply matcher. Rules run in priority order (highest first); a rule with "stop further rules" halts evaluation of any lower-priority rule once it matches.</p>
+      <div id="automation-rules-list"></div>
+    </div>
+
+    <!-- Proactive Triggers page -->
+    <div class="page" id="page-proactive" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>💬 Proactive Triggers</h2>
+        <button class="form-submit" onclick="openProactiveTriggerModal()">+ New Trigger</button>
+      </div>
+      <p style="font-size:12px;color:#64748b;margin:-6px 0 16px;max-width:700px">Show an automatic bot message bubble to visitors who spend a set amount of time on a matching page, even before they've opened the chat. Each trigger fires at most once per visitor.</p>
+      <div id="proactive-triggers-list"></div>
+    </div>
+
+    <!-- News & Notifications page -->
+    <div class="page" id="page-announcements" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>📣 News & Notifications</h2>
+        <button class="form-submit" onclick="openAnnouncementModal()">+ New</button>
+      </div>
+      <p style="font-size:12px;color:#64748b;margin:-6px 0 16px;max-width:700px">Shown in the widget's Home tab (News and Notifications lists, independently toggleable in Site Settings) and, optionally, as an automatic floating bubble when the widget is closed. This is a separate system from Proactive Triggers above.</p>
+      <div id="announcements-list"></div>
+    </div>
+
+    <!-- ── Status Page ── -->
+    <div class="page" id="page-status-page" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>🚦 Status Page</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm" onclick="window.open('/status', '_blank')">View public page ↗</button>
+          <button class="form-submit" onclick="openStatusIncidentModal()">+ New Incident</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#64748b;margin:-6px 0 16px;max-width:700px">Publishes a public status page at <code>/status</code>: components with a current health state, an overall banner derived from the worst one, and an incident timeline.</p>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px">
+        <h3 style="font-size:14px;font-weight:700;margin:0">Components</h3>
+        <button class="btn-sm" onclick="openStatusComponentModal()">+ Add Component</button>
+      </div>
+      <div id="status-components-list" style="display:flex;flex-direction:column;gap:8px;max-width:680px;margin-bottom:24px"></div>
+
+      <h3 style="font-size:14px;font-weight:700;margin:0 0 10px">Incidents</h3>
+      <div id="status-incidents-list" style="display:flex;flex-direction:column;gap:10px;max-width:680px"></div>
+    </div>
+
+    <!-- ── Forms page ── -->
+    <div class="page" id="page-forms" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <!-- Form list view -->
+      <div id="forms-list-view">
+        <div class="page-header">
+          <h2>📋 Forms</h2>
+          <button class="form-submit" onclick="showCreateFormPanel()">+ New Form</button>
+        </div>
+        <div id="create-form-panel" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:16px;max-width:680px">
+          <h3 style="margin:0 0 14px;font-size:14px;font-weight:700">Create New Form</h3>
+          <div class="form-row">
+            <input id="nf-name" placeholder="Form name (e.g. Support Request Form)">
+            <input id="nf-submit-text" placeholder="Submit button text" value="Submit">
+          </div>
+          <input id="nf-welcome" placeholder="Welcome text (e.g. Please fill in your details)" style="width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;margin-bottom:10px">
+          <div style="display:flex;gap:8px">
+            <button class="form-submit" onclick="saveNewForm()">Create</button>
+            <button class="btn-sm" onclick="document.getElementById('create-form-panel').style.display='none'">Cancel</button>
+          </div>
+        </div>
+        <div id="forms-list" style="display:flex;flex-direction:column;gap:10px;max-width:680px"></div>
+      </div>
+      <!-- Form detail/builder view -->
+      <div id="forms-detail-view" style="display:none;max-width:780px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn-sm" onclick="backToFormsList()">← Back</button>
+          <h3 id="fd-form-name" style="font-size:16px;font-weight:700;flex:1"></h3>
+          <button class="form-submit" id="fd-activate-btn" onclick="toggleFormActive()"></button>
+        </div>
+        <!-- Field builder -->
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:16px">
+          <div class="page-header" style="margin-bottom:14px">
+            <h4 style="font-size:14px;font-weight:700">Form Fields</h4>
+            <button class="form-submit" onclick="showAddFieldPanel()">+ Add Field</button>
+          </div>
+          <div id="add-field-panel" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:12px">
+            <div class="form-row">
+              <input id="ff-label" placeholder="Question text (e.g. What is your name?)">
+              <select id="ff-type" onchange="onFieldTypeChange()" style="padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;background:#fff">
+                <option value="text">Text</option>
+                <option value="email">Email</option>
+                <option value="phone">Phone</option>
+                <option value="number">Number</option>
+                <option value="textarea">Long Text</option>
+                <option value="select">Multiple Choice</option>
+                <option value="rating">Puan (1-5 ⭐)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <input id="ff-placeholder" placeholder="Help text (placeholder, optional)">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="ff-required" checked> Required</label>
+            </div>
+            <div id="ff-options-wrap" style="display:none;margin-top:8px">
+              <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Options</div>
+              <div id="ff-options-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
+              <button class="btn-sm" onclick="addFieldOption()">+ Add Option</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="form-submit" onclick="saveField()">Add</button>
+              <button class="btn-sm" onclick="document.getElementById('add-field-panel').style.display='none'">Cancel</button>
+            </div>
+          </div>
+          <div id="fields-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <p id="fields-empty" style="font-size:13px;color:#94a3b8;text-align:center;padding:20px 0;display:none">No fields added yet. Click "Add Field" to get started.</p>
+        </div>
+        <!-- Submissions -->
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px">
+          <div class="page-header" style="margin-bottom:14px">
+            <h4 style="font-size:14px;font-weight:700">Form Submissions</h4>
+            <button class="btn-sm" onclick="loadCurrentFormSubmissions()">Refresh</button>
+          </div>
+          <div id="submissions-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Knowledge Base page ── -->
+    <div class="page" id="page-kb" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>📚 Knowledge Base</h2>
+        <button class="btn-sm" onclick="openDocEntry('knowledge_base')">📖 Docs</button>
+      </div>
+
+      <div class="settings-section">
+        <h3 style="margin-bottom:4px">Dashboard</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Unique-view counting mode: <strong id="kb-tracking-mode-label">—</strong>. Change this from Settings → Knowledge Base &amp; Home Tab.</p>
+        <table class="gen-table">
+          <thead><tr><th>Article</th><th>Status</th><th>Raw Views</th><th>Unique Views</th><th>👍 Helpful</th><th>👎 Not Helpful</th></tr></thead>
+          <tbody id="kb-dashboard-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="settings-section">
+        <h3 style="margin-bottom:12px">Categories</h3>
+        <div class="form-row">
+          <input id="kbc-name" placeholder="Category name">
+          <input id="kbc-icon" placeholder="📁" maxlength="4" style="width:60px;text-align:center;flex:none">
+          <button class="form-submit" onclick="createKbCategory()">+ Add</button>
+        </div>
+        <div id="kb-category-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px"></div>
+      </div>
+
+      <!-- Article list view -->
+      <div id="kb-list-view">
+        <div class="page-header">
+          <h3>Articles</h3>
+          <button class="form-submit" onclick="showCreateKbArticlePanel()">+ New Article</button>
+        </div>
+        <div id="kb-article-list" style="display:flex;flex-direction:column;gap:10px;max-width:680px"></div>
+      </div>
+
+      <!-- Article editor view -->
+      <div id="kb-editor-view" style="display:none;max-width:780px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn-sm" onclick="backToKbList()">← Back</button>
+          <h3 id="kb-editor-title" style="font-size:16px;font-weight:700;flex:1">New Article</h3>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px">
+          <input type="hidden" id="kba-id" value="">
+          <div class="form-row">
+            <input id="kba-title" placeholder="Article title">
+            <select id="kba-category" style="padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;background:#fff"></select>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <button type="button" class="btn-sm" onclick="kbInsertHeading(1)" title="Heading 1">H1</button>
+            <button type="button" class="btn-sm" onclick="kbInsertHeading(2)" title="Heading 2">H2</button>
+            <button type="button" class="btn-sm" onclick="kbInsertHeading(3)" title="Heading 3">H3</button>
+            <button type="button" class="btn-sm" onclick="kbWrapSelection('**','**','bold text')" title="Bold"><b>B</b></button>
+            <button type="button" class="btn-sm" onclick="kbWrapSelection('*','*','italic text')" title="Italic"><i>I</i></button>
+            <button type="button" class="btn-sm" onclick="kbWrapSelection('`','`','code')" title="Inline code">&lt;/&gt;</button>
+          </div>
+          <textarea id="kba-body" placeholder="Article body (Markdown: # heading, **bold**, *italic*, `code`)" style="width:100%;min-height:280px;padding:12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;resize:vertical;font-family:inherit;margin-bottom:10px;box-sizing:border-box"></textarea>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin-bottom:14px">
+            <input type="checkbox" id="kba-published" checked> Published
+          </label>
+          <details style="margin-bottom:14px">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#475569">SEO (optional)</summary>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
+              <div>
+                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px">Public URL</label>
+                <div id="kba-slug-display" style="font-size:12px;color:#94a3b8">—</div>
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px">Meta Title <small>(blank = article title)</small></label>
+                <input id="kba-meta-title" maxlength="200" style="width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none;box-sizing:border-box">
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px">Meta Description <small>(blank = auto-generated from body)</small></label>
+                <textarea id="kba-meta-description" maxlength="300" style="width:100%;min-height:60px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none;resize:vertical;box-sizing:border-box"></textarea>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                <input type="checkbox" id="kba-noindex"> Hide from search engines &amp; sitemap (noindex)
+              </label>
+            </div>
+          </details>
+          <div style="display:flex;gap:8px">
+            <button class="form-submit" onclick="saveKbArticle()">Save</button>
+            <button class="btn-sm" id="kb-delete-btn" style="display:none;color:#dc2626" onclick="deleteKbArticleFromEditor()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Static Pages -->
+    <div class="page" id="page-seotools" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header"><h2>🧭 SEO Tools</h2><button class="btn-sm" onclick="openDocEntry('seo_tools')">📖 Docs</button></div>
+
+      <!-- Shown when the feature is OFF -->
+      <div id="seotools-disabled" style="display:none;max-width:640px">
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px">
+          <div style="font-size:15px;font-weight:700;margin-bottom:8px">SEO Tools is off</div>
+          <p style="color:#64748b;font-size:13px;line-height:1.6;margin:0 0 16px">
+            An optional toolkit for your public support portal: an on-page <b>audit &amp; score</b> for
+            every help article and page, a <b>link-health check</b> (dangling redirects + external links),
+            a <b>301/302 redirect manager</b>, and an enriched sitemap. It only reads your existing content
+            and changes nothing on the public site until you turn it on. You can switch it off again any
+            time — your rules are kept, just made inert.
+          </p>
+          <button class="form-submit" onclick="enableSeoTools()">Enable SEO Tools</button>
+        </div>
+        <div id="seotools-disabled-activity-wrap" style="display:none;margin-top:18px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px">Activity history</div>
+          <p style="color:#64748b;font-size:12.5px;margin:0 0 10px">Kept even while the feature is off — including the steps from the last time it was turned off. Click any entry to expand.</p>
+          <div id="seotools-disabled-activity" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+
+      <!-- Shown when the feature is ON -->
+      <div id="seotools-enabled" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+          <button class="btn-sm seotools-tab active" id="seotools-tab-audit" onclick="showSeoToolsTab('audit')">📊 Audit &amp; score</button>
+          <button class="btn-sm seotools-tab" id="seotools-tab-links" onclick="showSeoToolsTab('links')">🔗 Link health</button>
+          <button class="btn-sm seotools-tab" id="seotools-tab-redirects" onclick="showSeoToolsTab('redirects')">↪️ Redirects</button>
+          <button class="btn-sm seotools-tab" id="seotools-tab-activity" onclick="showSeoToolsTab('activity')">🕓 Activity</button>
+          <button class="btn-sm seotools-tab" id="seotools-tab-settings" onclick="showSeoToolsTab('settings')">⚙️ Automation</button>
+          <span style="flex:1"></span>
+          <button class="btn-sm" style="color:#b91c1c" onclick="disableSeoTools()">Turn off</button>
+        </div>
+
+        <div id="seotools-sub-audit">
+          <div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><p style="color:#64748b;font-size:13px;margin:0;flex:1">Every KB article and static page graded 0–100 on title/description length, headings, content length, slug and search visibility. Click a row for the full checklist.</p><span id="seotools-audit-refreshed" style="font-size:11px;color:#94a3b8"></span><button class="btn-sm" onclick="refreshSeoAudit()">↻ Refresh now</button></div>
+          <div id="seotools-audit-summary" style="margin-bottom:10px"></div>
+          <div id="seotools-audit-rows" style="max-width:820px;display:flex;flex-direction:column;gap:6px"></div>
+          <div id="seotools-audit-detail" style="margin-top:14px;max-width:820px"></div>
+        </div>
+
+        <div id="seotools-sub-links" style="display:none;max-width:820px">
+          <p style="color:#64748b;font-size:13px;margin:0 0 12px">Redirects whose on-site target no longer resolves, and external URLs pasted into content. Use the button to verify external links live (each one SSRF-checked first).</p>
+          <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn-sm" onclick="loadSeoLinks()">↻ Re-scan</button><button class="btn-sm" id="seotools-checkext-btn" onclick="checkExternalLinks()">🌐 Check external links</button></div>
+          <div id="seotools-links-body"></div>
+        </div>
+
+        <div id="seotools-sub-redirects" style="display:none;max-width:820px">
+          <div style="display:flex;align-items:center;margin-bottom:12px"><p style="color:#64748b;font-size:13px;margin:0;flex:1">301/302 redirects served on your public portal for moved or retired URLs.</p><button class="form-submit" onclick="openSeoRedirectModal()">+ New redirect</button></div>
+          <div id="seotools-redirect-rows" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <div id="seotools-sub-activity" style="display:none;max-width:820px">
+          <div style="display:flex;align-items:center;margin-bottom:12px"><p style="color:#64748b;font-size:13px;margin:0;flex:1">A saved record of everything SEO Tools did — turning it on/off (with the exact steps), and every redirect created, auto-created on a slug change, updated or deleted. Click any entry to expand it.</p><button class="btn-sm" onclick="loadSeoActivity()">↻ Refresh</button></div>
+          <div id="seotools-activity-rows" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <div id="seotools-sub-settings" style="display:none;max-width:640px">
+          <p style="color:#64748b;font-size:13px;margin:0 0 14px">Automation for keeping your SEO healthy on autopilot. All optional — sensible defaults are already applied.</p>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:16px">
+            <div>
+              <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px">Automatic audit refresh</label>
+              <p style="color:#64748b;font-size:12px;margin:0 0 6px">Re-scans every article/page on a schedule to keep scores current and record how your SEO health trends over time.</p>
+              <select id="seocfg-auto-audit" style="padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px">
+                <option value="off">Off</option>
+                <option value="daily">Daily</option>
+                <option value="hourly">Hourly</option>
+              </select>
+            </div>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px">
+              <input type="checkbox" id="seocfg-audit-alerts" style="margin-top:3px">
+              <span><b>Health alerts</b><br><span style="color:#64748b;font-size:12px">Log a prominent ⚠️ entry in Activity when the average score drops or a page starts failing.</span></span>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px">
+              <input type="checkbox" id="seocfg-rich-preview" style="margin-top:3px">
+              <span><b>Rich search previews</b><br><span style="color:#64748b;font-size:12px">Adds <code>max-image-preview:large</code> meta so Google can show large image previews and full snippets for your indexable pages.</span></span>
+            </label>
+            <div><button class="form-submit" id="seocfg-save" onclick="saveSeoConfig()">Save automation settings</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-static-pages" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div id="sp-list-view">
+        <div class="page-header">
+          <h2>📄 Pages</h2>
+          <button class="form-submit" onclick="showCreateStaticPagePanel()">+ New Page</button>
+        </div>
+        <div id="sp-list" style="max-width:640px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div id="sp-editor-view" style="display:none;max-width:780px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn-sm" onclick="backToStaticPageList()">← Back</button>
+          <h3 id="sp-editor-title" style="font-size:16px;font-weight:700;flex:1">New Page</h3>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px">
+          <input type="hidden" id="spa-id" value="">
+          <div class="settings-row" id="sp-template-row">
+            <label>Start from template</label>
+            <select id="spa-template" onchange="applyStaticPageTemplate()" style="padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;background:#fff"></select>
+          </div>
+          <div class="form-row">
+            <input id="spa-title" placeholder="Page title">
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <button type="button" class="btn-sm" onclick="spInsertHeading(1)" title="Heading 1">H1</button>
+            <button type="button" class="btn-sm" onclick="spInsertHeading(2)" title="Heading 2">H2</button>
+            <button type="button" class="btn-sm" onclick="spInsertHeading(3)" title="Heading 3">H3</button>
+            <button type="button" class="btn-sm" onclick="spWrapSelection('**','**','bold text')" title="Bold"><b>B</b></button>
+            <button type="button" class="btn-sm" onclick="spWrapSelection('*','*','italic text')" title="Italic"><i>I</i></button>
+            <button type="button" class="btn-sm" onclick="spWrapSelection('`','`','code')" title="Inline code">&lt;/&gt;</button>
+          </div>
+          <textarea id="spa-body" placeholder="Page body (Markdown: # heading, **bold**, *italic*, `code`)" style="width:100%;min-height:280px;padding:12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;resize:vertical;font-family:inherit;margin-bottom:10px;box-sizing:border-box"></textarea>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin-bottom:14px">
+            <input type="checkbox" id="spa-published" checked> Published
+          </label>
+          <details style="margin-bottom:14px">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#475569">SEO (optional)</summary>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
+              <div>
+                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px">Public URL</label>
+                <div id="spa-slug-display" style="font-size:12px;color:#94a3b8">—</div>
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px">Meta Title <small>(blank = page title)</small></label>
+                <input id="spa-meta-title" maxlength="200" style="width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none;box-sizing:border-box">
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;color:#64748b;margin-bottom:4px">Meta Description <small>(blank = auto-generated from body)</small></label>
+                <textarea id="spa-meta-description" maxlength="300" style="width:100%;min-height:60px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none;resize:vertical;box-sizing:border-box"></textarea>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                <input type="checkbox" id="spa-noindex"> Hide from search engines &amp; sitemap (noindex)
+              </label>
+            </div>
+          </details>
+          <div style="display:flex;gap:8px">
+            <button class="form-submit" onclick="saveStaticPage()">Save</button>
+            <button class="btn-sm" id="sp-delete-btn" style="display:none;color:#dc2626" onclick="deleteStaticPageFromEditor()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO page -->
+    <div class="page" id="page-seo" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="page-header">
+        <h2>🔍 SEO</h2>
+      </div>
+      <div style="max-width:640px;display:flex;flex-direction:column;gap:16px">
+
+        <div class="settings-section">
+          <h3>General</h3>
+          <div class="settings-row">
+            <label>Site Description</label>
+            <textarea id="seo-site-description" maxlength="300" placeholder="A short description of your help center, used when it's shared or indexed" oninput="updateSeoPreview()"></textarea>
+          </div>
+          <div class="settings-row">
+            <label>Organization Name</label>
+            <input type="text" id="seo-org-name" maxlength="128" placeholder="Defaults to Site Name">
+          </div>
+          <div class="settings-row">
+            <label>Default Share Image (Open Graph)</label>
+            <input type="text" id="seo-og-image-url" maxlength="1024" placeholder="https://...">
+          </div>
+          <div class="settings-row">
+            <label>Twitter Card Type</label>
+            <select id="seo-twitter-card" style="width:200px;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;outline:none">
+              <option value="summary">Summary</option>
+              <option value="summary_large_image">Summary + Large Image</option>
+            </select>
+          </div>
+          <div id="seo-preview-card" style="margin-top:6px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc">
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:4px">PREVIEW</div>
+            <div style="font-size:14px;color:#1a0dab;font-weight:500">Help Center</div>
+            <div style="font-size:12px;color:#0f5132" id="seo-preview-url">yoursite.com/kb</div>
+            <div style="font-size:13px;color:#4d5156" id="seo-preview-desc">Browse help articles and find answers.</div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Search Engine Verification</h3>
+          <div class="settings-row">
+            <label>Google Search Console</label>
+            <input type="text" id="seo-google-verification" maxlength="255" placeholder="Verification code (content of the meta tag)">
+          </div>
+          <div class="settings-row">
+            <label>Bing Webmaster Tools</label>
+            <input type="text" id="seo-bing-verification" maxlength="255" placeholder="Verification code (content of the meta tag)">
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Analytics</h3>
+          <div class="settings-row">
+            <label>Head Script</label>
+            <textarea id="seo-analytics-code" maxlength="10000" placeholder="Paste your analytics snippet (e.g. Google Analytics/GA4) — inserted verbatim into the portal's <head>" style="min-height:100px;font-family:monospace;font-size:12px"></textarea>
+          </div>
+          <small style="color:#94a3b8">Only paste code from a source you trust — it runs verbatim on every public support-portal page.</small>
+        </div>
+
+        <div class="settings-section">
+          <h3>robots.txt</h3>
+          <div class="settings-row">
+            <label>Custom Content</label>
+            <textarea id="seo-robots-txt" maxlength="5000" placeholder="Leave blank to use the auto-generated default" style="min-height:100px;font-family:monospace;font-size:12px"></textarea>
+          </div>
+          <small style="color:#94a3b8">When blank, <code>/robots.txt</code> is generated automatically and includes a link to <code>/sitemap.xml</code>. If you fill this in, it's served exactly as written.</small>
+        </div>
+
+        <div class="settings-section" id="seo-identity-section">
+          <h3>Site Identity</h3>
+          <div class="settings-row">
+            <label>Favicon URL</label>
+            <input type="text" id="seo-favicon-url" maxlength="1024" placeholder="https://.../favicon.png">
+          </div>
+          <div class="settings-row">
+            <label>Apple Touch Icon URL</label>
+            <input type="text" id="seo-apple-touch-icon-url" maxlength="1024" placeholder="https://.../apple-touch-icon.png (180x180)">
+          </div>
+          <div class="settings-row">
+            <label>Theme Color</label>
+            <input type="color" id="seo-theme-color" value="#6366f1" style="width:46px;height:34px;border:1px solid #e2e8f0;border-radius:7px;padding:2px;cursor:pointer">
+          </div>
+          <small style="color:#94a3b8">Used for the browser tab icon, mobile "add to home screen" icon, and the portal's PWA manifest (<code>/manifest.json</code>).</small>
+        </div>
+
+        <div>
+          <button class="form-submit" onclick="saveSeoSettings()">Save SEO Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Docs page -->
+    <div class="page" id="page-docs" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div id="docs-grid-view">
+        <div class="page-header">
+          <h2>📚 Documentation</h2>
+        </div>
+        <p class="muted" style="margin-bottom:20px;max-width:680px">In-depth guides for the more involved features — how to set them up, how they behave, and what to watch out for.</p>
+        <div id="docs-grid" class="mkt-grid"></div>
+      </div>
+      <div id="docs-detail-view" style="display:none;max-width:760px">
+        <button class="btn-sm" onclick="closeDocDetail()" style="margin-bottom:16px">← Back to Docs</button>
+        <div id="docs-detail-header"></div>
+        <div id="docs-detail-body" class="docs-markdown"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Agents Modal -->
+<div class="modal-overlay" id="agents-modal">
+  <div class="modal" style="width:560px">
+    <button class="modal-close" onclick="closeModal('agents-modal')">✕</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h2 style="margin:0">Agents & Roles</h2>
+      <button class="btn-sm" onclick="openRolesModal()">Manage Roles</button>
+    </div>
+    <div id="agents-list"></div>
+    <hr style="margin:16px 0;border:none;border-top:1px solid #e2e8f0">
+    <h3 id="agent-form-title" style="font-size:14px;margin-bottom:12px">Add New Agent</h3>
+    <input type="hidden" id="edit-agent-id" value="">
+    <div class="form-row">
+      <input id="new-username" placeholder="Username">
+      <input id="new-password" type="password" placeholder="Password">
+    </div>
+    <div class="form-row">
+      <input id="new-displayname" placeholder="Display name">
+      <select id="new-role" onchange="onAgentRoleChange()">
+        <option value="agent">Agent (limited permissions)</option>
+        <option value="admin">Administrator (full access)</option>
+      </select>
+    </div>
+    <div id="agent-customrole-wrap" style="margin:6px 0 14px">
+      <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:8px">Custom Role (optional)</div>
+      <select id="new-custom-role" style="width:100%">
+        <option value="">No custom role</option>
+      </select>
+      <p style="font-size:11px;color:#94a3b8;margin:6px 0 0">Adds the role's permissions on top of whatever's checked below — manage the available roles via "Manage Roles" above.</p>
+    </div>
+    <div id="agent-perms-wrap" style="margin:6px 0 14px">
+      <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:8px">Permissions</div>
+      <div id="agent-perms-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+    </div>
+    <div id="agent-admin-note" style="display:none;font-size:12px;color:#0369a1;background:#e0f2fe;padding:9px 12px;border-radius:8px;margin-bottom:14px">
+      ⓘ Admins have all permissions.
+    </div>
+    <div id="agent-skills-wrap" style="display:none;margin:6px 0 14px">
+      <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px">Skills</div>
+      <p style="font-size:11px;color:#94a3b8;margin:0 0 8px">Used by Automation Rules' skill-based routing (reuses Tags — manage the list on the Tags page).</p>
+      <div id="agent-skills-grid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="form-submit" id="agent-save-btn" onclick="saveAgent()">Add</button>
+      <button class="btn-sm" id="agent-cancel-btn" onclick="resetAgentForm()" style="display:none">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Roles Modal -->
+<div class="modal-overlay" id="roles-modal">
+  <div class="modal" style="width:560px">
+    <button class="modal-close" onclick="closeModal('roles-modal')">✕</button>
+    <h2>Custom Roles</h2>
+    <p style="font-size:12px;color:#94a3b8;margin:0 0 12px">A named, reusable permission set you can assign to any agent. It adds to whatever permissions that agent already has — it never removes any.</p>
+    <div id="roles-list"></div>
+    <hr style="margin:16px 0;border:none;border-top:1px solid #e2e8f0">
+    <h3 id="role-form-title" style="font-size:14px;margin-bottom:12px">Add New Role</h3>
+    <input type="hidden" id="edit-role-key" value="">
+    <div class="form-row">
+      <input id="new-role-key" placeholder="Key (e.g. support_lead)">
+      <input id="new-role-name" placeholder="Display name">
+    </div>
+    <div style="margin:6px 0 14px">
+      <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:8px">Permissions</div>
+      <div id="role-perms-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="form-submit" id="role-save-btn" onclick="saveRole()">Add</button>
+      <button class="btn-sm" id="role-cancel-btn" onclick="resetRoleForm()" style="display:none">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Canned Modal -->
+<div class="modal-overlay" id="canned-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('canned-modal')">✕</button>
+    <h2>Canned Replies</h2>
+    <div id="canned-list"></div>
+    <hr style="margin:16px 0;border:none;border-top:1px solid #e2e8f0">
+    <h3 style="font-size:14px;margin-bottom:12px">Add New Reply</h3>
+    <div class="form-row">
+      <input id="cr-title" placeholder="Title">
+      <input id="cr-shortcut" placeholder="Shortcut (e.g. greet)">
+    </div>
+    <textarea id="cr-content" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;resize:vertical;min-height:80px;outline:none;margin-bottom:12px" placeholder="Reply text..."></textarea>
+    <button class="form-submit" onclick="createCanned()">Add</button>
+    <hr style="margin:16px 0;border:none;border-top:1px solid #e2e8f0">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <h3 style="font-size:14px;margin:0;flex:1">📦 Canned Response Packs</h3>
+      <button class="btn-sm" id="cpk-browse-toggle" onclick="toggleCannedPacksBrowser()">Browse packs</button>
+    </div>
+    <div id="cpk-browser" style="display:none">
+      <p style="font-size:12px;color:#94a3b8;margin:0 0 10px">Sector-specific bundles of ready-made replies — installing one copies its replies into the list above (editable afterward; re-installing updates them to the pack's latest content).</p>
+      <div id="cpk-installed-list" style="margin-bottom:12px"></div>
+      <div id="cpk-catalog-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Transfer Modal -->
+<div class="modal-overlay" id="transfer-modal">
+  <div class="modal" style="width:360px">
+    <button class="modal-close" onclick="closeModal('transfer-modal')">✕</button>
+    <h2>Transfer Conversation</h2>
+    <p style="font-size:13px;color:#64748b;margin-bottom:14px">Which agent do you want to transfer to?</p>
+    <select id="transfer-agent-select"></select>
+    <button class="form-submit" onclick="doTransfer()">Transfer</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="close-conv-modal">
+  <div class="modal" style="width:380px">
+    <button class="modal-close" onclick="closeModal('close-conv-modal')">✕</button>
+    <h2>Close Conversation</h2>
+    <p style="font-size:13px;color:#64748b;margin-bottom:16px">Are you sure you want to close this conversation?</p>
+    <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:#374151;margin-bottom:20px;cursor:pointer">
+      <input type="checkbox" id="close-send-rating" checked style="width:16px;height:16px;cursor:pointer">
+      Ask visitor to rate the conversation (⭐ rating + comment)
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn-sm" onclick="closeModal('close-conv-modal')">Cancel</button>
+      <button class="form-submit" onclick="confirmCloseConv()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="contact-modal">
+  <div class="modal" style="width:560px">
+    <button class="modal-close" onclick="closeModal('contact-modal')">✕</button>
+    <h2 id="contact-modal-title">Contact</h2>
+    <div id="contact-modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="contact-merge-modal">
+  <div class="modal" style="width:420px">
+    <button class="modal-close" onclick="closeModal('contact-merge-modal')">✕</button>
+    <h2>Merge Contact</h2>
+    <p style="font-size:13px;color:#64748b;margin-bottom:14px">Merge another contact into <strong id="merge-survivor-label">-</strong>. The other contact's identities and conversations will move to this one; blank fields here will be filled in from it.</p>
+    <select id="merge-loser-select"></select>
+    <button class="form-submit" onclick="doMergeContact()">Merge</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="automation-rule-modal">
+  <div class="modal" style="width:640px;max-height:85vh;overflow-y:auto">
+    <button class="modal-close" onclick="closeModal('automation-rule-modal')">✕</button>
+    <h2 id="automation-rule-modal-title">Automation Rule</h2>
+    <div id="automation-rule-modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="automation-test-modal">
+  <div class="modal" style="width:420px">
+    <button class="modal-close" onclick="closeModal('automation-test-modal')">✕</button>
+    <h2 id="automation-test-modal-title">Test Rule</h2>
+    <div class="form-row"><input id="at-message" placeholder="Sample message text" style="flex:1"></div>
+    <div class="form-row">
+      <select id="at-dept" style="flex:1"><option value="">Any department</option></select>
+      <select id="at-priority" style="flex:1">
+        <option value="low">Low</option>
+        <option value="normal" selected>Normal</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <select id="at-channel" style="flex:1">
+        <option value="website">Website</option>
+        <option value="telegram">Telegram</option>
+        <option value="api">API</option>
+      </select>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0;cursor:pointer"><input type="checkbox" id="at-is-new"> Is a new conversation</label>
+    <div class="form-row"><input id="at-minutes" type="number" min="0" placeholder="Minutes since last message (for time-based rules)" style="flex:1"></div>
+    <button class="form-submit" onclick="runAutomationTest()">Run Test</button>
+    <div id="at-result" style="margin-top:12px;font-weight:600;font-size:14px"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="proactive-trigger-modal">
+  <div class="modal" style="width:480px">
+    <button class="modal-close" onclick="closeModal('proactive-trigger-modal')">✕</button>
+    <h2 id="proactive-trigger-modal-title">Proactive Trigger</h2>
+    <div class="form-row"><input id="pt-name" placeholder="Trigger name (e.g. Pricing page nudge)" style="flex:1"></div>
+    <div class="form-row">
+      <input id="pt-url-pattern" placeholder="URL pattern, e.g. /pricing* or *" style="flex:1">
+      <input id="pt-seconds" type="number" min="1" value="10" title="Seconds on page before firing" style="width:110px">
+    </div>
+    <div class="form-row"><input id="pt-sender-name" placeholder="Sender name (optional, defaults to bot name)" style="flex:1"></div>
+    <textarea id="pt-message" placeholder="Message text shown in the bubble" style="width:100%;min-height:80px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;margin-bottom:10px"></textarea>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 14px;cursor:pointer"><input type="checkbox" id="pt-is-enabled" checked> Enabled</label>
+    <button class="form-submit" onclick="saveProactiveTrigger()">Save</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="announcement-modal">
+  <div class="modal" style="width:520px">
+    <button class="modal-close" onclick="closeModal('announcement-modal')">✕</button>
+    <h2 id="announcement-modal-title">News / Notification</h2>
+    <div class="form-row">
+      <select id="ann-kind" style="flex:1">
+        <option value="news">📰 News</option>
+        <option value="notification">🔔 Notification</option>
+      </select>
+      <input id="ann-icon" placeholder="Icon emoji" value="📣" style="width:90px">
+    </div>
+    <div class="form-row"><input id="ann-title" placeholder="Title" style="flex:1"></div>
+    <textarea id="ann-body" placeholder="Body text" style="width:100%;min-height:80px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;margin-bottom:10px"></textarea>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;cursor:pointer"><input type="checkbox" id="ann-is-published" checked> Published (visible in widget Home tab)</label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;cursor:pointer"><input type="checkbox" id="ann-show-as-bubble" checked> Also show as an automatic bubble when widget is closed</label>
+    <div class="form-row">
+      <input id="ann-url-pattern" placeholder="URL pattern, e.g. /pricing* or *" style="flex:1">
+      <input id="ann-seconds" type="number" min="0" value="10" title="Seconds on page before bubble fires" style="width:110px">
+    </div>
+    <div class="form-row">
+      <select id="ann-display-rule" style="flex:1" title="How often the bubble re-shows">
+        <option value="always">Always (every page load)</option>
+        <option value="once">Once (never again)</option>
+        <option value="throttle">Throttle (re-show after N hours)</option>
+      </select>
+      <input id="ann-throttle-hours" type="number" min="1" value="24" title="Throttle hours" style="width:110px">
+    </div>
+    <div class="form-row"><input id="ann-sort-order" type="number" value="0" title="Sort order (lower first)" style="width:110px"></div>
+    <button class="form-submit" onclick="saveAnnouncement()">Save</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="status-component-modal">
+  <div class="modal" style="width:460px">
+    <button class="modal-close" onclick="closeModal('status-component-modal')">✕</button>
+    <h2 id="status-component-modal-title">Component</h2>
+    <div class="form-row"><input id="stc-name" placeholder="Component name, e.g. Website" style="flex:1"></div>
+    <div class="form-row"><input id="stc-description" placeholder="Description (optional)" style="flex:1"></div>
+    <div class="form-row">
+      <select id="stc-status" style="flex:1">
+        <option value="operational">🟢 Operational</option>
+        <option value="degraded">🟡 Degraded performance</option>
+        <option value="partial_outage">🟠 Partial outage</option>
+        <option value="major_outage">🔴 Major outage</option>
+        <option value="maintenance">🔧 Maintenance</option>
+      </select>
+      <input id="stc-order" type="number" value="0" title="Sort order (lower first)" style="width:90px">
+    </div>
+    <button class="form-submit" onclick="saveStatusComponent()">Save</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="status-incident-modal">
+  <div class="modal" style="width:520px">
+    <button class="modal-close" onclick="closeModal('status-incident-modal')">✕</button>
+    <h2>New Incident</h2>
+    <div class="form-row"><input id="sti-title" placeholder="Incident title" style="flex:1"></div>
+    <div class="form-row">
+      <select id="sti-status" style="flex:1">
+        <option value="investigating">Investigating</option>
+        <option value="identified">Identified</option>
+        <option value="monitoring">Monitoring</option>
+        <option value="resolved">Resolved</option>
+      </select>
+      <select id="sti-impact" style="flex:1">
+        <option value="minor">Minor</option>
+        <option value="major">Major</option>
+        <option value="critical">Critical</option>
+      </select>
+    </div>
+    <div id="sti-components" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>
+    <textarea id="sti-body" placeholder="What's happening?" style="width:100%;min-height:70px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;margin-bottom:10px"></textarea>
+    <button class="form-submit" onclick="saveStatusIncident()">Create incident</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="status-incident-detail-modal">
+  <div class="modal" style="width:560px">
+    <button class="modal-close" onclick="closeModal('status-incident-detail-modal')">✕</button>
+    <h2 id="stid-title"></h2>
+    <div id="stid-updates" style="max-height:260px;overflow-y:auto;margin-bottom:14px"></div>
+    <div class="form-row">
+      <select id="stid-status" style="flex:1">
+        <option value="investigating">Investigating</option>
+        <option value="identified">Identified</option>
+        <option value="monitoring">Monitoring</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </div>
+    <textarea id="stid-body" placeholder="Post an update…" style="width:100%;min-height:60px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;margin-bottom:10px"></textarea>
+    <div style="display:flex;gap:8px">
+      <button class="form-submit" onclick="postStatusIncidentUpdate()">Post update</button>
+      <button class="btn-sm danger" onclick="deleteStatusIncident()">Delete incident</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="tmpl-import-modal">
+  <div class="modal" id="tmpl-import-modal-box" style="width:520px">
+    <h2>Import 3rd-Party Widget Template</h2>
+    <div class="tmpl-warning">
+      ⚠️ <strong>Use at your own risk.</strong> 3rd-party templates are not reviewed, signed, or
+      hosted by us. Their CSS <b>and any JavaScript the package contains</b> runs directly inside your
+      widget and this admin panel — with the same access as this product's own code, including your
+      visitors' data and this admin session. A malicious script here could exfiltrate either. Only
+      import a package (and especially one with JS in it) from a source you trust.
+    </div>
+    <div class="tmpl-import-tabs">
+      <button id="tmpl-import-tab-paste" class="active" onclick="setImportMode('paste')">Upload package</button>
+      <button id="tmpl-import-tab-url" onclick="setImportMode('url')">Fetch from URL</button>
+    </div>
+    <div id="tmpl-import-paste-fields">
+      <div class="form-field"><label>Template name</label><input id="tmpl-import-name" placeholder="My Custom Theme" maxlength="128"></div>
+      <div class="form-field">
+        <label>Template package <span class="muted">(.zip — widget.css / admin.css / widget.js / admin.js, whichever apply)</span></label>
+        <input type="file" id="tmpl-import-package-file" accept=".zip,application/zip">
+        <p class="muted" id="tmpl-import-package-summary" style="margin-top:6px;font-size:12px"></p>
+      </div>
+    </div>
+    <div id="tmpl-import-url-fields" style="display:none">
+      <div class="form-field"><label>Template name (optional)</label><input id="tmpl-import-url-name" placeholder="My Custom Theme" maxlength="128"></div>
+      <div class="form-field"><label>Source URL</label><input id="tmpl-import-source-url" placeholder="https://example.com/my-template.css"></div>
+      <p class="muted" style="font-size:12px">The URL fetch is CSS-only — if you need JS too, download the file and upload it as a package under "Upload package" instead.</p>
+    </div>
+    <div class="tmpl-ack-row">
+      <input type="checkbox" id="tmpl-import-ack" onchange="document.getElementById('tmpl-import-confirm-btn').disabled = !this.checked">
+      <label for="tmpl-import-ack">I understand this template is from an untrusted 3rd party. Its CSS restyles, and any JavaScript the package contains runs with full access to this admin session and my visitors' data — the same as any other code in this product. I accept the risk.</label>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-sm" onclick="closeImportModal()">Cancel</button>
+      <button class="form-submit" id="tmpl-import-confirm-btn" disabled onclick="confirmImport()">I understand, continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="lang-import-modal">
+  <div class="modal" id="lang-import-modal-box" style="width:520px">
+    <h2>Import 3rd-Party Language Pack</h2>
+    <div class="tmpl-warning">
+      ⚠️ <strong>Use at your own risk.</strong> 3rd-party language packs are not reviewed, signed, or
+      hosted by us. Their translated strings are shown directly in your widget and admin panel. Only
+      import packs from sources you trust.
+    </div>
+    <div class="form-field"><label>Language name</label><input id="lang-import-name" placeholder="Français" maxlength="128"></div>
+    <div class="form-field"><label>Language code</label><input id="lang-import-key" placeholder="fr" maxlength="16"></div>
+    <div class="form-field"><label>Translation strings (JSON)</label><textarea id="lang-import-strings-json" style="min-height:140px;font-family:monospace;font-size:12px" placeholder='{"nav_conversations": "Conversations", "btn_save": "Enregistrer"}'></textarea></div>
+    <div class="tmpl-ack-row">
+      <input type="checkbox" id="lang-import-ack" onchange="document.getElementById('lang-import-confirm-btn').disabled = !this.checked">
+      <label for="lang-import-ack">I understand this language pack is from an untrusted 3rd party and its strings will be shown directly in my widget and admin panel. I accept the risk.</label>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-sm" onclick="closeLangImportModal()">Cancel</button>
+      <button class="form-submit" id="lang-import-confirm-btn" disabled onclick="confirmLangImport()">I understand, continue</button>
+    </div>
+  </div>
+</div>
+
+<div id="tmpl-progress-overlay">
+  <div class="tpo-spinner"></div>
+  <div class="tpo-title" id="tpo-title">Applying template…</div>
+  <div class="tpo-step" id="tpo-step"></div>
+  <div class="tpo-bar-wrap"><div class="tpo-bar" id="tpo-bar"></div></div>
+  <div class="tpo-count" id="tpo-count"></div>
+</div>
+
+<!-- SEO Tools enable/disable staged overlay: narrates each step, ends on
+     "Finished" with a Done button that closes it. -->
+<div id="seo-setup-overlay" class="staged-overlay">
+  <div class="sso-card">
+    <div class="sso-spinner" id="sso-spinner"></div>
+    <div class="sso-check" id="sso-check" style="display:none">✓</div>
+    <div class="sso-title" id="sso-title">Enabling SEO Tools…</div>
+    <div class="sso-bar-wrap"><div class="sso-bar" id="sso-bar"></div></div>
+    <div class="sso-log" id="sso-log"></div>
+    <button class="form-submit" id="sso-done" style="display:none;margin-top:16px" onclick="closeSeoSetupOverlay()">OK</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="seo-redirect-modal">
+  <div class="modal" style="width:460px">
+    <button class="modal-close" onclick="closeModal('seo-redirect-modal')">✕</button>
+    <h3 id="seo-redirect-modal-title" style="font-size:16px;font-weight:700;margin:0 0 14px">New redirect</h3>
+    <input type="hidden" id="seo-redirect-id">
+    <div class="form-row"><label style="font-size:12px;font-weight:600;color:#475569">From path <span style="color:#94a3b8">(old URL, e.g. /kb/old-article)</span></label>
+      <input id="seo-redirect-from" placeholder="/kb/old-article"></div>
+    <div class="form-row"><label style="font-size:12px;font-weight:600;color:#475569">To <span style="color:#94a3b8">(a path like /kb/new, or a full https:// URL)</span></label>
+      <input id="seo-redirect-to" placeholder="/kb/new-article"></div>
+    <div class="form-row" style="display:flex;gap:12px;align-items:flex-end">
+      <div style="flex:1"><label style="font-size:12px;font-weight:600;color:#475569">Type</label>
+        <select id="seo-redirect-status" style="width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px">
+          <option value="301">301 — Permanent</option>
+          <option value="302">302 — Temporary</option>
+        </select></div>
+      <label id="seo-redirect-active-wrap" style="display:flex;align-items:center;gap:6px;font-size:13px;padding-bottom:9px">
+        <input type="checkbox" id="seo-redirect-active" checked> Active</label>
+    </div>
+    <div class="form-row"><label style="font-size:12px;font-weight:600;color:#475569">Note <span style="color:#94a3b8">(optional)</span></label>
+      <input id="seo-redirect-note" placeholder="Why this redirect exists"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn-sm" onclick="closeModal('seo-redirect-modal')">Cancel</button>
+      <button class="form-submit" id="seo-redirect-save" onclick="saveSeoRedirect()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/admin/app.core.js"></script>
+<script src="/admin/app.onboarding.js"></script>
+<script src="/admin/app.conversations.js"></script>
+<script src="/admin/app.profile.js"></script>
+<script src="/admin/app.settings.js"></script>
+<script src="/admin/app.cookies.js"></script>
+<script src="/admin/app.visitorlookup.js"></script>
+<script src="/admin/app.insights.js"></script>
+<script src="/admin/app.webhooks.js"></script>
+<script src="/admin/app.telegram.js"></script>
+<script src="/admin/app.whatsapp.js"></script>
+<script src="/admin/app.messenger.js"></script>
+<script src="/admin/app.instagram.js"></script>
+<script src="/admin/app.line.js"></script>
+<script src="/admin/app.emailchannel.js"></script>
+<script src="/admin/app.moderation.js"></script>
+<script src="/admin/app.auditlog.js"></script>
+<script src="/admin/app.departments.js"></script>
+<script src="/admin/app.canned.js"></script>
+<script src="/admin/app.agents.js"></script>
+<script src="/admin/app.tags.js"></script>
+<script src="/admin/app.bots.js"></script>
+<script src="/admin/app.legalconsents.js"></script>
+<script src="/admin/app.schedule.js"></script>
+<script src="/admin/app.contacts.js"></script>
+<script src="/admin/app.teams.js"></script>
+<script src="/admin/app.automation.js"></script>
+<script src="/admin/app.analytics.js"></script>
+<script src="/admin/app.proactive.js"></script>
+<script src="/admin/app.announcements.js"></script>
+<script src="/admin/app.statuspage.js"></script>
+<script src="/admin/app.backup.js"></script>
+<script src="/admin/app.kb.js"></script>
+<script src="/admin/app.seo.js"></script>
+<script src="/admin/app.seotools.js"></script>
+<script src="/admin/app.discord.js"></script>
+<script src="/admin/app.docs.js"></script>
+<script src="/admin/app.staticpages.js"></script>
+<script src="/admin/app.sla.js"></script>
+<script src="/admin/app.apikeys.js"></script>
+<script src="/admin/app.email.js"></script>
+<script src="/admin/app.templates.js"></script>
+<script src="/admin/app.languages.js"></script>
+<script src="/admin/app.external_auth.js"></script>
+<script src="/admin/app.compliance.js"></script>
+<!-- app.forms.js's tail is the page bootstrap ("Init" section: connectWS(),
+     loadConvs(), loadPermissions(), setInterval(...), etc.) — it must load
+     last so every function its init code calls (e.g. loadSlaPolicies from
+     app.sla.js) already exists; loading it earlier throws a ReferenceError
+     partway through that init block and silently skips everything after it. -->
+<script src="/admin/app.forms.js"></script>
+</body>
+</html>

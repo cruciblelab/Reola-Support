@@ -1,0 +1,76 @@
+services:
+  # Always on. With no env vars set this is the unchanged SQLite-only setup —
+  # postgres/redis below are opt-in via profiles, not required to start this.
+  reola-support:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config.yml:/app/config.yml:ro
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - REOLA_SUPPORT_CONFIG=/app/config.yml
+    # Optional resource caps — enforced by the Docker engine (cgroups), not by
+    # the app itself (same purpose as systemd's CPUQuota/MemoryMax for the
+    # bare-metal installer). Off by default (no value = no limit). Set in
+    # .env to turn on, e.g.:
+    #   CPU_LIMIT=1.6
+    #   MEMORY_LIMIT=1G
+    # then: docker compose up -d --force-recreate reola-support
+    deploy:
+      resources:
+        limits:
+          cpus: "${CPU_LIMIT:-0}"
+          memory: "${MEMORY_LIMIT:-0}"
+
+  # Optional. Start with: docker compose --profile postgres up -d
+  # Then set DATABASE_URL=postgres://$DB_USER:$DB_PASSWORD@postgres:5432/$DB_NAME
+  # in .env (the hostname "postgres" is this service's name on the compose
+  # network) and restart reola-support.
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres", "full"]
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${DB_USER:-reola_support}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-reola_support}
+      - POSTGRES_DB=${DB_NAME:-reola_support}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-reola_support}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional. Start with: docker compose --profile redis up -d
+  # Then set REDIS_URL=redis://redis:6379/0 in .env and restart reola-support.
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis", "full"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+  # Optional. Start with: docker compose --profile prometheus up -d
+  # Scrapes reola-support's /metrics over the internal compose network only —
+  # bound to localhost only; do not change this to "9090:9090" on a
+  # public-facing host without an authenticating reverse proxy in front of it.
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: ["prometheus", "full"]
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:

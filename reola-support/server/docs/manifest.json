@@ -1,0 +1,92 @@
+[
+  {
+    "key": "discord_channel",
+    "title": "Discord Ticket Bridge",
+    "description": "Turn your own Discord server into a support channel: a ticket panel, slash commands, transcripts, and agent account linking.",
+    "icon": "🎮",
+    "category": "Channels",
+    "image": "none",
+    "file": "discord_channel.md",
+    "settings_page": "discord"
+  },
+  {
+    "key": "templates",
+    "title": "Templates",
+    "description": "Full visual themes for the widget and the admin panel — applying, updating, and importing third-party templates safely.",
+    "icon": "🎨",
+    "category": "Customization",
+    "image": "none",
+    "file": "templates.md",
+    "settings_page": "templates"
+  },
+  {
+    "key": "language_packs",
+    "title": "Language Packs",
+    "description": "Installing and updating localization packs, and how a pack overlays (never replaces) the built-in strings.",
+    "icon": "🌐",
+    "category": "Customization",
+    "image": "none",
+    "file": "language_packs.md",
+    "settings_page": "languages"
+  },
+  {
+    "key": "automation_rules",
+    "title": "Automation Rules",
+    "description": "Triggers, conditions, and actions explained — building rules that assign, tag, reply, and escalate on their own.",
+    "icon": "⚡",
+    "category": "Productivity & Automation",
+    "image": "none",
+    "file": "automation_rules.md",
+    "settings_page": "automation"
+  },
+  {
+    "key": "external_auth",
+    "title": "External Auth Bridge",
+    "description": "Verifying widget visitors against your own login system — the five signing modes and which one fits your stack.",
+    "icon": "🛡️",
+    "category": "Integrations",
+    "image": "none",
+    "file": "external_auth.md",
+    "settings_page": "external-auth"
+  },
+  {
+    "key": "seo_tools",
+    "title": "SEO Tools",
+    "description": "Redirects, broken-link checks, accessibility/performance audits, and the SEO score — what each one actually measures.",
+    "icon": "🧭",
+    "category": "Content & Self-Service",
+    "image": "none",
+    "file": "seo_tools.md",
+    "settings_page": "seotools"
+  },
+  {
+    "key": "webhooks",
+    "title": "Webhooks",
+    "description": "Subscribing an external system to support events, verifying payload signatures, and every event's exact JSON shape.",
+    "icon": "🔗",
+    "category": "Integrations",
+    "image": "none",
+    "file": "webhooks.md",
+    "settings_page": "webhooks"
+  },
+  {
+    "key": "api_access",
+    "title": "API Access",
+    "description": "Issuing and scoping API keys, authenticating requests, and the endpoints available to a key.",
+    "icon": "🔑",
+    "category": "Integrations",
+    "image": "none",
+    "file": "api_access.md",
+    "settings_page": "api-keys"
+  },
+  {
+    "key": "knowledge_base",
+    "title": "Knowledge Base & Support Portal",
+    "description": "Articles, categories, static pages, and the public portal they render into — plus the SEO layer underneath all of it.",
+    "icon": "📚",
+    "category": "Content & Self-Service",
+    "image": "none",
+    "file": "knowledge_base.md",
+    "settings_page": "kb"
+  }
+]

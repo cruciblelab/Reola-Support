@@ -1,0 +1,50 @@
+# Pinned to exact versions verified against this codebase's test suite
+# (95/95 passing) rather than left as open-ended ">=" — an unpinned install
+# months from now silently resolves to whatever's newest on PyPI at install
+# time, including major-version bumps (e.g. peewee 3.x -> 4.x) that were
+# never run against this code. Bump deliberately, re-run the suite, then
+# update the pin.
+fastapi==0.137.2
+# Pinned explicitly (not just left to fastapi's own floor) because fastapi
+# 0.137.2 only requires starlette>=0.46.0 — well below the fix for
+# CVE-2026-48710 ("BadHost"), where a malformed Host header can make
+# request.url.path disagree with the path Starlette actually routed on.
+# _global_auth/_global_license_gate in routes/admin/_base.py (both this app
+# and reola_license_server) key their whitelist checks off request.url.path, so an
+# unpatched Starlette pulled by a future bare `pip install fastapi==0.137.2`
+# could let that string diverge from the real route and slip past the check.
+starlette==1.3.1
+uvicorn[standard]==0.49.0
+websockets==16.0
+python-multipart==0.0.32
+PyYAML==6.0.3
+peewee==4.1.0
+bcrypt==5.0.0
+PyJWT==2.13.0
+aiofiles==25.1.0
+httpx==0.28.1
+Pillow==12.2.0
+python-magic==0.4.27
+pytz==2026.2
+openpyxl==3.1.5
+cryptography==49.0.0
+pyotp==2.10.0
+rapidfuzz==3.14.5
+psycopg2-binary==2.9.12
+# Pure-Python MySQL/MariaDB driver — required for DATABASE_URL=mysql://... (or
+# DB_TYPE=mysql). config.py accepts the mysql:// scheme and database.py builds
+# a MySQL connection, but peewee needs a driver to actually connect; without
+# this a MySQL deployment fails at startup with "MySQL driver not installed".
+# PyMySQL is pure-Python (no C build step) so it installs cleanly everywhere.
+PyMySQL==1.1.1
+redis==8.0.0
+prometheus-client==0.25.0
+sentry-sdk==2.63.0
+# Web Push (Faz 5.4): VAPID key generation (py-vapid) and the RFC8291
+# message-encryption + delivery call (pywebpush, via its own http-ece/
+# requests peers) — both imported directly by server/web_push.py rather
+# than hand-rolling ECDH/HKDF/AES128GCM, which is exactly the kind of crypto
+# code where a subtle bug fails silently (the push just never decrypts) with
+# no test able to catch it short of a real browser round-trip.
+py-vapid==1.9.4
+pywebpush==2.3.0

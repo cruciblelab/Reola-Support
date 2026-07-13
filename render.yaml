@@ -1,0 +1,33 @@
+# Render Blueprint for Reola Support — a one-click alternative to running
+# `docker compose up` yourself. This does not replace or change the primary
+# supported install paths (the bare-metal reola-support.sh installer, or
+# Docker Compose directly, both documented in reola-support/README.md) — it's
+# an additional option for anyone who'd rather have Render host their one
+# self-hosted instance. Like every other install path, this is still one
+# instance per customer, not a shared multi-tenant deployment.
+#
+# config.yml is intentionally not required here: server/config.py falls back
+# to built-in defaults when it's absent, and environment variables always
+# win over config.yml, so SECRET_KEY/DATABASE_URL below are sufficient to
+# boot. The SQLite file lives on the attached persistent disk so it survives
+# redeploys; switch DATABASE_URL to a managed Postgres instance for anything
+# beyond a small single-instance install.
+services:
+  - type: web
+    name: reola-support
+    runtime: docker
+    rootDir: reola-support
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////app/data/reola_support.db
+    disk:
+      name: reola-support-data
+      mountPath: /app/data
+      sizeGB: 1

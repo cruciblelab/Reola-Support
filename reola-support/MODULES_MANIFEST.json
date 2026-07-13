@@ -1,0 +1,19 @@
+{
+  "_comment": "Maps each licensed feature key to the admin route file(s) that implement it. Used by reola_license_server/packaging.py to build a per-tier install archive: files listed here are included only when the target license grants the feature; everything else under server/ ships unconditionally. server/routes/admin/__init__.py already tolerates any of these files being absent on disk (see _OPTIONAL_MODULES), so removing a file is sufficient to disable a feature at the file level. require_license_feature(...) checks remain in each file as a second, runtime-enforced gate.",
+  "features": {
+    "departments": ["server/routes/admin/departments_manage.py"],
+    "visitor_lookup": ["server/routes/admin/visitor_lookup.py"],
+    "knowledge_base": ["server/routes/admin/kb.py"],
+    "bots": ["server/routes/admin/bots.py"],
+    "forms": ["server/routes/admin/forms.py"],
+    "work_schedule": ["server/routes/admin/work_schedule.py"],
+    "webhooks": ["server/routes/admin/webhooks.py"],
+    "audit_log": ["server/routes/admin/audit_log.py"],
+    "export_data": ["server/routes/admin/export_data.py"],
+    "bulk_data_management": ["server/routes/admin/bulk_data.py"],
+    "telegram_channel": ["server/routes/admin/telegram.py"],
+    "whatsapp_channel": ["server/routes/admin/whatsapp.py"],
+    "canned_responses": ["server/routes/admin/canned_responses.py"],
+    "tags": ["server/routes/admin/tags.py"]
+  }
+}

@@ -1,0 +1,60 @@
+name: CI
+
+# Runs the full test suite plus a syntax check of the installer on every push
+# and PR, so a broken change can't reach the default branch unnoticed.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  # A newer push to the same ref cancels an in-flight run for that ref.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reola-support:
+    name: reola-support tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install system deps
+        # python-magic binds to libmagic1 at import time.
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1
+      - name: Install Python deps
+        working-directory: reola-support
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Run tests
+        working-directory: reola-support
+        run: pytest
+
+  installer-lint:
+    name: installer shell check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax-check the installer
+        run: bash -n reola-support/reola-support.sh
+      - name: ShellCheck the installer
+        # Style/correctness lint. Informational — doesn't fail the build, since
+        # the installer leans on intentional patterns shellcheck flags (e.g.
+        # word-splitting for ADMIN_IP lists).
+        continue-on-error: true
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck
+          shellcheck reola-support/reola-support.sh || true
+
+  docker-build:
+    name: docker images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build reola-support image
+        # Context is reola-support/ — proves the app image builds in isolation.
+        run: docker build -t reola-support:ci reola-support
